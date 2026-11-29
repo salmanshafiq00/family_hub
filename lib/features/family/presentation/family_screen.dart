@@ -157,12 +157,13 @@ class FamilyScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 8),
                 PermissionGate(
-                  allowed: ref.can(Permission.editFamilySettings),
+                  allowed: ref.can(Permission.manageNotificationDefaults),
                   child: FamilySettingsTile(
-                    key: const Key('family_notification_delivery'),
-                    icon: Icons.compare_arrows,
-                    label: l10n.notificationDeliveryTitle,
-                    onTap: () => context.push(AppRoutes.notificationDelivery),
+                    key: const Key('family_notification_rules'),
+                    icon: Icons.rule_rounded,
+                    label: l10n.notificationFamilyRulesTitle,
+                    onTap: () =>
+                        context.push(AppRoutes.notificationFamilyRules),
                   ),
                 ),
                 const SizedBox(height: 8),

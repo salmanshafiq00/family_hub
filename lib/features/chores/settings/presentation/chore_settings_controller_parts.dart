@@ -51,32 +51,6 @@ mixin ChoreSettingsResetMixin on Notifier<ChoreSettingsFormState> {
         );
       case ChoreSettingsSection.houseRules:
         state = state.copyWith(draft: draft.copyWith(houseRules: ''));
-      case ChoreSettingsSection.reminders:
-        final d = NotificationDefaults.defaults;
-        state = state.copyWith(
-          notificationDefaults: state.notificationDefaults.copyWith(
-            chores: d.chores,
-            defaultOffsetsMinutes: d.defaultOffsetsMinutes,
-            overdueEnabled: d.overdueEnabled,
-            overdueAfterMinutes: d.overdueAfterMinutes,
-            morningSummaryEnabled: d.morningSummaryEnabled,
-            morningSummaryMinutes: d.morningSummaryMinutes,
-          ),
-        );
-      case ChoreSettingsSection.delivery:
-        final resetModes = Map<String, DeliveryMode>.from(
-          state.deliverySettings.modes,
-        );
-        for (final type in NotificationTypes.all) {
-          if (type.category == NotificationCategory.chores) {
-            resetModes[type.id] = type.pushCapable
-                ? type.recommendedMode
-                : DeliveryMode.normal;
-          }
-        }
-        state = state.copyWith(
-          deliverySettings: state.deliverySettings.copyWith(modes: resetModes),
-        );
     }
     state = state.copyWith(clearFailure: true, justSaved: false);
   }

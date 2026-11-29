@@ -11,6 +11,9 @@ final class FakeReminderScheduler implements ReminderScheduler {
   int requestNotificationsCalls = 0;
   int requestExactAlarmsCalls = 0;
   int showNowCalls = 0;
+
+  /// Every notification passed to [showNow], in order (NS-05 tests read it).
+  final List<PlannedNotification> shown = <PlannedNotification>[];
   int batterySettingsCalls = 0;
   int exactAlarmSettingsCalls = 0;
   bool failOnPending = false;
@@ -76,6 +79,7 @@ final class FakeReminderScheduler implements ReminderScheduler {
   @override
   Future<void> showNow(PlannedNotification notification) async {
     showNowCalls++;
+    shown.add(notification);
   }
 
   @override

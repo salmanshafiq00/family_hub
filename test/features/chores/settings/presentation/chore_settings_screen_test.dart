@@ -1,3 +1,4 @@
+import 'package:family_hub/app/routing/app_routes.dart';
 import 'package:family_hub/core/errors/app_failure.dart';
 import 'package:family_hub/core/localization/generated/app_localizations_en.dart';
 import 'package:family_hub/core/permissions/permissions.dart';
@@ -12,23 +13,17 @@ import 'package:family_hub/features/chores/settings/presentation/widgets/catalog
 import 'package:family_hub/features/chores/templates/presentation/widgets/slots_editor.dart';
 import 'package:family_hub/features/chores/templates/domain/template_parts.dart';
 import 'package:family_hub/shared/widgets/weekday_chips.dart';
-import 'package:family_hub/core/notifications/domain/notification_type.dart';
-import 'package:family_hub/features/notifications/domain/notification_defaults.dart';
-import 'package:family_hub/features/notifications/domain/notification_delivery_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
-import '../../../../support/in_memory_notification_backend.dart';
 import '../../chores_test_helpers.dart';
 import '../../presentation/chores_p3_15_support.dart';
 
 /// P3-17: the chore settings screen against the fake settings repository.
 void main() {
-  Future<void> openTab(
-    WidgetTester tester,
-    ChoreSettingsSection section,
-  ) async {
-    final tab = find.byKey(ValueKey<String>('tab_${section.name}'));
+  Future<void> openTab(WidgetTester tester, ChoreSettingsTab tabName) async {
+    final tab = find.byKey(ValueKey<String>('tab_${tabName.name}'));
     await tester.ensureVisible(tab);
     await tester.pumpAndSettle();
     await tester.tap(tab, warnIfMissed: false);
@@ -90,7 +85,7 @@ void main() {
     );
 
     final skip = find.byKey(const ValueKey<String>('policy_skip'));
-    await openTab(tester, ChoreSettingsSection.policies);
+    await openTab(tester, ChoreSettingsTab.rules);
     await openAndScrollTo(tester, skip);
     await tester.tap(skip);
     await tester.pump();
@@ -136,7 +131,7 @@ void main() {
       home: const ChoreSettingsScreen(),
     );
 
-    await openTab(tester, ChoreSettingsSection.policies);
+    await openTab(tester, ChoreSettingsTab.rules);
     final swaps = find.byKey(const ValueKey<String>('swaps_enabled'));
     await openAndScrollTo(tester, swaps);
     expect(
@@ -193,7 +188,7 @@ void main() {
     );
 
     final reset = find.byKey(const ValueKey<String>('reset_generation'));
-    await openTab(tester, ChoreSettingsSection.generation);
+    await openTab(tester, ChoreSettingsTab.planning);
     await openAndScrollTo(tester, reset);
     await tester.tap(reset);
     await tester.pumpAndSettle();
@@ -340,13 +335,13 @@ void main() {
 
       // Verify calendar tab badge is now active
       final calendarTab = tester.widget<Tab>(
-        find.byKey(const ValueKey<String>('tab_calendar')),
+        find.byKey(const ValueKey<String>('tab_planning')),
       );
       final badge = calendarTab.child as Badge;
       expect(badge.isLabelVisible, isTrue);
 
       // Switch to policies tab
-      await openTab(tester, ChoreSettingsSection.policies);
+      await openTab(tester, ChoreSettingsTab.rules);
       expect(
         find.byKey(const ValueKey<String>('swaps_enabled')),
         findsOneWidget,
@@ -354,7 +349,7 @@ void main() {
 
       // Policies tab badge is not active yet
       final policiesTab = tester.widget<Tab>(
-        find.byKey(const ValueKey<String>('tab_policies')),
+        find.byKey(const ValueKey<String>('tab_rules')),
       );
       final policiesBadge = policiesTab.child as Badge;
       expect(policiesBadge.isLabelVisible, isFalse);
@@ -366,7 +361,7 @@ void main() {
       await tester.pump();
 
       final updatedPoliciesTab = tester.widget<Tab>(
-        find.byKey(const ValueKey<String>('tab_policies')),
+        find.byKey(const ValueKey<String>('tab_rules')),
       );
       expect((updatedPoliciesTab.child as Badge).isLabelVisible, isTrue);
 
@@ -376,210 +371,146 @@ void main() {
       expect(fixture.settings.policy, AbsencePolicy.skip);
 
       final cleanCalendarTab = tester.widget<Tab>(
-        find.byKey(const ValueKey<String>('tab_calendar')),
+        find.byKey(const ValueKey<String>('tab_planning')),
       );
       expect((cleanCalendarTab.child as Badge).isLabelVisible, isFalse);
       final cleanPoliciesTab = tester.widget<Tab>(
-        find.byKey(const ValueKey<String>('tab_policies')),
+        find.byKey(const ValueKey<String>('tab_rules')),
       );
       expect((cleanPoliciesTab.child as Badge).isLabelVisible, isFalse);
     },
   );
 
-  testWidgets('reminders tab modifies chore notification defaults and saves', (
+  testWidgets('has exactly three tabs and no notification sections', (
     tester,
   ) async {
-    final notifRepo = InMemoryNotificationDefaultsRepository();
     await pumpP3Screen(
       tester,
       role: Role.admin,
       uid: 'alice',
-      notificationDefaultsRepository: notifRepo,
       home: const ChoreSettingsScreen(),
     );
 
-    // Open reminders tab
-    await openTab(tester, ChoreSettingsSection.reminders);
-
-    // Initial state: reminders tab is clean
-    final remindersTab = tester.widget<Tab>(
-      find.byKey(const ValueKey<String>('tab_reminders')),
-    );
-    expect((remindersTab.child as Badge).isLabelVisible, isFalse);
-
-    // Toggle overdue reminders
-    final overdue = find.byKey(
-      const ValueKey<String>('reminders_overdue_enabled'),
-    );
-    await openAndScrollTo(tester, overdue);
-    await tester.tap(overdue);
-    await tester.pump();
-
-    // Reminders tab is now dirty
-    final dirtyTab = tester.widget<Tab>(
-      find.byKey(const ValueKey<String>('tab_reminders')),
-    );
-    expect((dirtyTab.child as Badge).isLabelVisible, isTrue);
-
-    // Save
-    await save(tester);
-
-    // Verify repo was saved with overdue inverted
-    expect(notifRepo.saved, isNotNull);
-    expect(
-      notifRepo.saved!.overdueEnabled,
-      !NotificationDefaults.defaults.overdueEnabled,
-    );
-
-    // Tab is clean again
-    final cleanTab = tester.widget<Tab>(
-      find.byKey(const ValueKey<String>('tab_reminders')),
-    );
-    expect((cleanTab.child as Badge).isLabelVisible, isFalse);
+    expect(find.byType(Tab), findsNWidgets(3));
+    for (final tab in ChoreSettingsTab.values) {
+      expect(find.byKey(ValueKey<String>('tab_${tab.name}')), findsOneWidget);
+    }
+    expect(find.byKey(const ValueKey<String>('tab_reminders')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('tab_delivery')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('reset_reminders')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('reset_delivery')), findsNothing);
+    final bar = tester.widget<TabBar>(find.byType(TabBar));
+    expect(bar.isScrollable, isFalse);
   });
 
-  testWidgets(
-    'resetting reminders section restores default reminder settings',
-    (tester) async {
-      final notifRepo = InMemoryNotificationDefaultsRepository();
-      notifRepo.defaults = NotificationDefaults.defaults.copyWith(
-        overdueEnabled: !NotificationDefaults.defaults.overdueEnabled,
-        chores: false,
-      );
-      await pumpP3Screen(
-        tester,
-        role: Role.admin,
-        uid: 'alice',
-        notificationDefaultsRepository: notifRepo,
-        home: const ChoreSettingsScreen(),
-      );
-
-      await openTab(tester, ChoreSettingsSection.reminders);
-
-      final reset = find.byKey(const ValueKey<String>('reset_reminders'));
-      await openAndScrollTo(tester, reset);
-      await tester.tap(reset);
-      await tester.pumpAndSettle();
-
-      // Confirm reset
-      await tester.tap(find.byKey(const ValueKey<String>('reset_confirm')));
-      await tester.pumpAndSettle();
-
-      // Save the reset state
-      await save(tester);
-
-      expect(notifRepo.saved?.chores, NotificationDefaults.defaults.chores);
-      expect(
-        notifRepo.saved?.overdueEnabled,
-        NotificationDefaults.defaults.overdueEnabled,
-      );
-    },
-  );
-
-  testWidgets(
-    'changing chore delivery mode marks delivery tab dirty and saves delivery settings',
-    (tester) async {
-      final deliveryRepo = InMemoryNotificationDeliveryRepository();
-      await pumpP3Screen(
-        tester,
-        role: Role.admin,
-        uid: 'alice',
-        notificationDeliveryRepository: deliveryRepo,
-        home: const ChoreSettingsScreen(),
-      );
-
-      await openTab(tester, ChoreSettingsSection.delivery);
-
-      final deliveryTab = tester.widget<Tab>(
-        find.byKey(const ValueKey<String>('tab_delivery')),
-      );
-      expect((deliveryTab.child as Badge).isLabelVisible, isFalse);
-
-      final l10n = AppLocalizationsEn();
-      final swapTile = find.ancestor(
-        of: find.text(l10n.notificationTypeSwapRequest),
-        matching: find.byType(Card),
-      );
-      await openAndScrollTo(tester, swapTile);
-
-      final normalSegment = find.descendant(
-        of: swapTile,
-        matching: find.text(l10n.notificationNormal),
-      );
-      await tester.tap(normalSegment);
-      await tester.pump();
-
-      final dirtyTab = tester.widget<Tab>(
-        find.byKey(const ValueKey<String>('tab_delivery')),
-      );
-      expect((dirtyTab.child as Badge).isLabelVisible, isTrue);
-
-      await save(tester);
-
-      expect(deliveryRepo.saved, isNotNull);
-      expect(deliveryRepo.saved!.modes['swap_request'], DeliveryMode.normal);
-
-      final cleanTab = tester.widget<Tab>(
-        find.byKey(const ValueKey<String>('tab_delivery')),
-      );
-      expect((cleanTab.child as Badge).isLabelVisible, isFalse);
-    },
-  );
-
-  testWidgets('a moderator sees delivery settings read-only', (tester) async {
-    final deliveryRepo = InMemoryNotificationDeliveryRepository();
+  testWidgets('Planning holds calendar and generation plus the link', (
+    tester,
+  ) async {
     await pumpP3Screen(
       tester,
-      role: Role.moderator,
-      uid: 'bob',
-      notificationDeliveryRepository: deliveryRepo,
+      role: Role.admin,
+      uid: 'alice',
       home: const ChoreSettingsScreen(),
     );
 
-    await openTab(tester, ChoreSettingsSection.delivery);
-
-    final l10n = AppLocalizationsEn();
-    expect(find.text(l10n.choresSettingsDeliveryAdminOnly), findsOneWidget);
-
-    final segmentedButtons = tester.widgetList<SegmentedButton<DeliveryMode>>(
-      find.byWidgetPredicate((w) => w is SegmentedButton<DeliveryMode>),
+    expect(
+      find.byKey(const ValueKey<String>('chore_notifications_row')),
+      findsOneWidget,
     );
-    expect(segmentedButtons, isNotEmpty);
-    for (final sb in segmentedButtons) {
-      expect(sb.onSelectionChanged, isNull);
-    }
+    expect(
+      find.byKey(const ValueKey<String>('reset_calendar')),
+      findsOneWidget,
+    );
+    await openAndScrollTo(
+      tester,
+      find.byKey(const ValueKey<String>('reset_generation')),
+    );
+    expect(
+      find.byKey(const ValueKey<String>('reset_generation')),
+      findsOneWidget,
+    );
   });
 
-  testWidgets(
-    'resetting delivery section restores default chore delivery modes',
-    (tester) async {
-      final deliveryRepo = InMemoryNotificationDeliveryRepository();
-      deliveryRepo.settings = NotificationDeliverySettings(
-        modes: {'swap_request': DeliveryMode.normal},
-      );
-      await pumpP3Screen(
-        tester,
-        role: Role.admin,
-        uid: 'alice',
-        notificationDeliveryRepository: deliveryRepo,
-        home: const ChoreSettingsScreen(),
-      );
+  testWidgets('the notifications row opens family rules with Chores chosen', (
+    tester,
+  ) async {
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const ChoreSettingsScreen()),
+        GoRoute(
+          path: AppRoutes.notificationFamilyRules,
+          builder: (_, state) => Scaffold(
+            body: Text('RULES ${state.uri.queryParameters['category']}'),
+          ),
+        ),
+      ],
+    );
+    await pumpP3Screen(tester, role: Role.admin, uid: 'alice', router: router);
 
-      await openTab(tester, ChoreSettingsSection.delivery);
+    await tester.tap(
+      find.byKey(const ValueKey<String>('chore_notifications_row')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('RULES chores'), findsOneWidget);
+  });
 
-      final reset = find.byKey(const ValueKey<String>('reset_delivery'));
-      await openAndScrollTo(tester, reset);
-      await tester.tap(reset);
-      await tester.pumpAndSettle();
+  testWidgets('the dirty dot lights the tab that holds the edited section', (
+    tester,
+  ) async {
+    await pumpP3Screen(
+      tester,
+      role: Role.admin,
+      uid: 'alice',
+      home: const ChoreSettingsScreen(),
+    );
+    final monday = find.byKey(const ValueKey<String>('week_start_1'));
+    await openAndScrollTo(tester, monday);
+    await tester.tap(monday);
+    await tester.pump();
 
-      await tester.tap(find.byKey(const ValueKey<String>('reset_confirm')));
-      await tester.pumpAndSettle();
+    bool dot(ChoreSettingsTab tab) =>
+        (tester
+                    .widget<Tab>(
+                      find.byKey(ValueKey<String>('tab_${tab.name}')),
+                    )
+                    .child!
+                as Badge)
+            .isLabelVisible;
+    expect(dot(ChoreSettingsTab.planning), isTrue);
+    expect(dot(ChoreSettingsTab.rules), isFalse);
+    expect(dot(ChoreSettingsTab.lists), isFalse);
+  });
 
-      await save(tester);
-
-      expect(deliveryRepo.saved?.modes['swap_request'], DeliveryMode.push);
-    },
-  );
+  group('three tabs fit without scrolling', () {
+    for (final language in <String>['en', 'bn']) {
+      for (final width in <double>[360, 411]) {
+        for (final scale in <double>[1.0, 2.0]) {
+          testWidgets('$language, $width dp, text scale $scale', (
+            tester,
+          ) async {
+            await pumpP3Screen(
+              tester,
+              role: Role.admin,
+              uid: 'alice',
+              languageCode: language,
+              textScale: scale,
+              width: width,
+              home: const ChoreSettingsScreen(),
+            );
+            expect(tester.takeException(), isNull);
+            final bar = tester.getRect(find.byType(TabBar));
+            for (final tab in ChoreSettingsTab.values) {
+              final rect = tester.getRect(
+                find.byKey(ValueKey<String>('tab_${tab.name}')),
+              );
+              expect(rect.left, greaterThanOrEqualTo(bar.left - 0.5));
+              expect(rect.right, lessThanOrEqualTo(bar.right + 0.5));
+            }
+          });
+        }
+      }
+    }
+  });
 
   group('layout', () {
     for (final language in <String>['en', 'bn']) {
@@ -596,8 +527,8 @@ void main() {
             home: const ChoreSettingsScreen(),
           );
           // Walk every tab so every section is laid out once.
-          for (final section in ChoreSettingsSection.values) {
-            await openTab(tester, section);
+          for (final tab in ChoreSettingsTab.values) {
+            await openTab(tester, tab);
             final vertical = find.byWidgetPredicate(
               (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
             );

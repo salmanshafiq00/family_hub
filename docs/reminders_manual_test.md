@@ -1,5 +1,13 @@
 # Local reminder device checklist
 
+> **In-app version (NS-05):** steps 1, 2, 3 and 10 can be rehearsed from
+> Settings > Notifications > "Troubleshoot and test" (Show now, In 1 minute,
+> Exact-alarm check, Tap-routing and Disabled-module checks, one sample per
+> channel, quiet-hours check, Copy report). The in-app tests prove the phone
+> accepts and shows the notifications; this checklist is still the proof for
+> reboot, timezone change, battery management and two phone brands, which the
+> app cannot trigger itself. Status of this checklist: **Not run.**
+
 Use an Android phone with a signed or debug build. Keep the family timezone at
 Asia/Dhaka unless the test says otherwise. Do not request notification or exact
 alarm access during first launch; use the notification settings flow.

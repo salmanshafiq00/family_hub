@@ -166,9 +166,14 @@ final routerProvider = Provider<GoRouter>((ref) {
             )) {
           return AppRoutes.home;
         }
-        if (path == AppRoutes.notificationDelivery &&
+        // Family notification rules (NS-02): admin and managers. The old
+        // delivery path is guarded too, so a redirect never bypasses this.
+        if ((path == AppRoutes.notificationFamilyRules ||
+                path == AppRoutes.notificationDelivery) &&
             !ref.read(
-              canProvider(const PermissionQuery(Permission.editFamilySettings)),
+              canProvider(
+                const PermissionQuery(Permission.manageNotificationDefaults),
+              ),
             )) {
           return AppRoutes.home;
         }

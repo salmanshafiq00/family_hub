@@ -166,82 +166,36 @@ lock করা থাকে (`notificationTypeLocked`: "ফোনেই তৈ�
 * **টেমপ্লেট স্তর** (`choreTemplates.reminders`): `{enabled, atDue, offsetsMinutes[≤5],
   overdueEnabled, overdueAfterMinutes}`।
 
-সেটিংস স্ক্রিন: `NotificationSettingsScreen` — মাস্টার সুইচ, বিভাগ, সময় (offset),
-সকালের সারাংশ, নীরব সময়, পুশ সুইচ, পরিবারের ডিফল্ট, পরীক্ষামূলক বিজ্ঞপ্তি বোতাম, এবং
-"পরিবারের ডিফল্ট ব্যবহার করুন"।
+সেটিংস দুটি জায়গায় (NS-01 … NS-05):
 
-### ৫.২ অগ্রাধিকার (precedence) — কেন রিমাইন্ডার আসে বা আসে না
+* **"বিজ্ঞপ্তি ও রিমাইন্ডার"** (`NotificationSettingsScreen`, সবার জন্য), ওপর থেকে নিচে:
+  ১) **স্বাস্থ্য কার্ড** (`NotificationHealthCard`) — অনুমতি, exact alarm, রিমাইন্ডার সিঙ্ক ত্রুটি
+  (এবং পুশ চালু থাকলে টোকেন/শেষ ব্যর্থতা) এক কার্ডে; "সব ঠিক আছে" বা "দেখা দরকার: N", প্রতিটির
+  নিজস্ব ফিক্স বোতাম। ব্যাটারি, সময় অঞ্চল ও পুশ অবস্থা "আরও তথ্য"-তে; ব্যাটারি শুধু টিপ,
+  কারণ Android অ্যাপকে জানায় না ব্যাটারি সীমাবদ্ধ কি না।
+  ২) মাস্টার সুইচ ও তিন বিভাগের সুইচ।
+  ৩) **রিমাইন্ডার:** এক-ট্যাপ প্রিসেট **হালকা [১০] / সাধারণ [৩০] / জোরালো [১০, ৩০, ৬০]** মিনিট আগে
+  (`ReminderPreset` — শুধু offset তালিকা ভরে, নতুন কিছু সংরক্ষণ হয় না; মানগুলো placeholder),
+  **নিজের মতো** চাপলে আগের offset চিপ; overdue, সকালের সারাংশ ও নীরব সময় এখানেই।
+  ৪) **আসন্ন রিমাইন্ডার:** `reminderPlanProvider` থেকে পরের ৫টি (যা সত্যিই শিডিউল হয়েছে), প্রতিটির
+  কারণ-লাইন সহ। কারণ-লাইন রিমাইন্ডারের ধরন অনুযায়ী; চোরের `ReminderWhyLine` (যার `ChoreItem` লাগে)
+  এখানে ব্যবহার হয় না।
+  ৫) এই ফোনে পুশ (বন্ধ, Spark ব্যাখ্যা সহ)। ৬) "সমস্যা খুঁজুন ও পরীক্ষা করুন" পাতার লিংক।
+* **"পরিবারের নোটিফিকেশন নিয়ম"** (`FamilyRulesScreen`, route `/settings/notifications/family-rules`,
+  শুধু admin ও manager): আগের কাজের-সেটিংসের Reminders ও Delivery ট্যাব, delivery admin স্ক্রিন এবং
+  "পরিবারের ডিফল্ট" ব্লক এক পাতায়। বিভাগ-চিপ (কাজ / বাজার / পরিবার; কাজের সেটিংস থেকে খুললে
+  "কাজ" আগে থেকে বাছাই)। নিজস্ব **একটি Save** — দুটি পরিবার-স্তরের ডক (`notificationDefaults`,
+  `notificationDelivery`) যেটা বদলেছে শুধু সেটা লেখে। Normal/Push বদলাতে পারেন শুধু admin
+  (`editFamilySettings`); manager ডিফল্ট বদলাতে পারেন, ডেলিভারি দেখেন read-only। scheduled/derived
+  টাইপ Normal-এ লক। পুরোনো `/settings/notifications/delivery` এখন নতুন পাতায় redirect করে।
 
-`ReminderPrecedence.resolve` ক্রম অনুযায়ী সিদ্ধান্ত নেয়:
-
-1. **global off** → কিছুই আসে না (সময় সংরক্ষিত থাকে)।
-2. **category off** → ওই বিভাগের কিছুই আসে না।
-3. **template off** → শুধু ওই টেমপ্লেটের সময় বাদ যায়।
-4. **template no timings** → টেমপ্লেট চালু কিন্তু atDue/offset/overdue কিছুই নেই → আসে না।
-5. নাহলে **ok** → নিচের টাইমিং নিয়মে রিমাইন্ডার প্ল্যান হয়।
-
-টেমপ্লেটে কিছু দেওয়া থাকলে তা পরিবারের ডিফল্টকে ছাপিয়ে যায়; না থাকলে ডিফল্ট ব্যবহৃত হয়।
-
-### ৫.৩ প্ল্যানার কীভাবে হিসাব করে (`ReminderPlanner`)
-
-* **উইন্ডো:** পরের ৭ দিন (`kReminderWindowDays`), সর্বোচ্চ ৬০টি (`kMaxPlannedNotifications`)।
-* **যোগ্য কাজ:** assignee = আপনি, খোলা (scheduled/in-progress), unavailable নয়, এবং
-  projected কাজ যার সময় পেরিয়ে গেছে নয়।
-* **প্রতিটি যোগ্য কাজে:** atDue হলে due-এ `chore_due` (বা dueMinutes না থাকলে `evening_nudge`),
-  প্রতিটি offset-এ `chore_due`, overdue চালু হলে due+overdueAfter-এ `chore_overdue`।
-* **সারাংশ:** যে দিনে ≥১টি কাজ বাকি, সেদিন `morning_summary`।
-* **বাজার:** চাঁদা বাকি থাকলে নির্ধারিত দিন-১ ও দিন-এ `contribution_due`; মাস বন্ধযোগ্য হলে
-  মাসশেষে `month_end`।
-* **বাতিল শর্ত:** সময় পেরিয়ে গেছে (>৫ সেকেন্ড সহনশীলতা) বা উইন্ডোর বাইরে → বাদ।
-
-### ৫.৪ নীরব সময় (Quiet hours)
-
-ডিফল্ট **২৩:০০–০৬:০০**, চালু। কোনো রিমাইন্ডার নীরব সময়ে পড়লে সেটি নীরব শেষে (০৬:০০-এ)
-সরানো হয়। কিন্তু সরানোর ফলে যদি সেটি **due + ৬ ঘণ্টা** (`kQuietStaleAfterDueHours`) ছাড়িয়ে
-যায়, তবে রিমাইন্ডারটি বাদ দেওয়া হয় (দেরিতে অর্থহীন নয় বলে)। শেষ-সময়ের নিয়ম শুধু সময়ভিত্তিক
-রিমাইন্ডারে; সারাংশ/বাজারে due না থাকায় শুধু সরানো হয়।
-
-### ৫.৫ সিঙ্ক (`ReminderSyncController`)
-
-* প্ল্যান বদলালে **২ সেকেন্ড debounce** (`kReminderSyncDebounce`)।
-* নতুন প্ল্যানের সাথে pending-এর তুলনা করে: যা বাদ পড়েছে/বদলেছে বাতিল, যা নতুন শিডিউল।
-* একই প্ল্যান হলে (hash একই) কিছুই করে না।
-* **অ্যাপ resumed** হলে সময় অঞ্চল বদলেছে কিনা দেখে, দরকারে প্ল্যান রিফ্রেশ করে
-  (`ReminderLifecycleObserver`)।
-* পরিবার/সেশন বদলালে বা লগআউটে সব বাতিল (`stop`); মডিউল বন্ধ হলে ওই বিভাগের সব বাতিল।
-* প্ল্যান প্রতি **১৫ মিনিটে** টিক করে (`kReminderPlanTickInterval`)।
-
-### ৫.৬ শিডিউলিং ও চ্যানেল
-
-* Android চ্যানেল (`notification_channels.dart`), সাউন্ড `family_hub_chime`, আইকন
-  `ic_stat_family_hub`:
-  * `chores_due_v2` — উচ্চ গুরুত্ব
-  * `chores_overdue_v2` — ডিফল্ট
-  * `daily_summary_v2` — ডিফল্ট
-  * `bazar_v2` — ডিফল্ট
-  * `family_v2` — ডিফল্ট
-  * `push_events_v2` — উচ্চ গুরুত্ব
-* **সঠিক সময়** (`exactAllowWhileIdle`) যদি exact-alarm অনুমতি থাকে, নাহলে
-  **inexact** (`inexactAllowWhileIdle`)।
-* প্রতিটি শিডিউলের মেটাডেটা লোকালি সংরক্ষিত, তাই reboot-এর পর pending ফিরে আসে।
-* বিজ্ঞপ্তির id = `NotificationIdFactory` (kind+refId+discriminator-এর stable hash), তাই
-  একই রিমাইন্ডার বারবার একই id পায় (ডুপ্লিকেট নয়)।
-
-### ৫.৭ "কেন এই রিমাইন্ডার আসছে/আসছে না" ব্যাখ্যা
-
-কাজের ডিটেইলে `ReminderWhyLine` একটি লাইন দেখায়, যা `ReminderExplainer.explain` থেকে আসে:
-
-* আসবে → "পরের রিমাইন্ডার: {সময়}"।
-* আসবে না → কারণ: সব বন্ধ / বিভাগ বন্ধ / টেমপ্লেট বন্ধ / টেমপ্লেটে সময় নেই / আপনাকে বরাদ্দ
-  নয় / কাজ খোলা নেই / বিকল্প দরকার / পরিকল্পিত কাজের সময় পেরিয়েছে / এখন কোনো রিমাইন্ডার নেই।
-* পুশ হলে → "এটি পুশ হিসেবে পাঠানো হবে।"
-
----
+কাজের সেটিংস (`/chores/settings`) এখন ৩ ট্যাব — পরিকল্পনা / নিয়ম / তালিকা — এবং নোটিফিকেশন
+সেটিংস রাখে না; পরিকল্পনা ট্যাবের "কাজের নোটিফিকেশন ›" সারি নিয়ম-পাতায় নিয়ে যায়।
 
 ## ৬. অনুমতি, ডায়াগনস্টিকস ও সমস্যা সমাধান
 
 * **Android ১৩+ নোটিফিকেশন অনুমতি:** প্রথম লঞ্চে জিজ্ঞাসা করা হয় না; ইন-অ্যাপ ব্যাখ্যা থেকে
-  অনুরোধ করা হয় (`PermissionBanner`)। সেশন সক্রিয় হলে পুশ controller একবার অনুরোধ করে।
+  অনুরোধ করা হয় (স্বাস্থ্য কার্ডের "অনুমতি দিন" বোতাম)। সেশন সক্রিয় হলে পুশ controller একবার অনুরোধ করে।
 * **Exact alarm (Android ১২/১৪+):** `SCHEDULE_EXACT_ALARM` special access। না থাকলে রিমাইন্ডার
   inexact হয় এবং UI জানায় ("সঠিক সময়ের অ্যালার্ম বন্ধ; রিমাইন্ডার দেরিতে আসতে পারে।")।
   অ্যাপ `USE_EXACT_ALARM` ঘোষণা করে না।
@@ -252,7 +206,13 @@ lock করা থাকে (`notificationTypeLocked`: "ফোনেই তৈ�
 * **সততার বার্তা** (`notificationNoSenderHonesty`): রিমাইন্ডার এই ফোনে লোড হওয়া তথ্য থেকে
   নির্ধারিত; অন্য কেউ কিছু করলে অ্যাপ বন্ধ থাকলে তা অ্যাপ খুললে দেখা যাবে; বিনামূল্যের প্ল্যানে
   পুশ পাঠানোর ব্যবস্থা নেই।
-* **পরীক্ষামূলক বিজ্ঞপ্তি:** সেটিংসে বোতাম — ১০ সেকেন্ড পরে `family` চ্যানেলে একটি টেস্ট।
+* **সমস্যা খুঁজুন ও পরীক্ষা করুন** (`TroubleshootScreen`, `/settings/notifications/troubleshoot`) —
+  সব পরীক্ষা লোকাল, Spark-এ বিনামূল্যে: এখনই দেখান; ১ মিনিট পরে (অ্যাপ বন্ধ করে); exact-alarm
+  পরীক্ষা; প্রতি চ্যানেলের একটি নমুনা (due, overdue, সারাংশ, বাজার, পরিবার); ট্যাপ-রাউটিং নমুনা
+  (প্রতিটি অনুমোদিত route) ও বন্ধ-মডিউল পরীক্ষা (বন্ধ মডিউলের লিংক `/home` খোলে কি না);
+  নীরব-সময় পরীক্ষা; **রিপোর্ট কপি** (Android সংস্করণ, অনুমতি, exact alarm, ব্যাটারি=অজানা, pending
+  সংখ্যা, সময় অঞ্চল, শেষ ত্রুটি — **FCM টোকেন কখনও থাকে না**)। শুধু dev flavor-এ ও admin-এর জন্য
+  "পুশ টুল": টোকেন কপি (স্ক্রিনে দেখানো হয় না), শেষ পুশ পাওয়ার সময়, Firebase Console-এর ৪ ধাপ।
 
 সম্পূর্ণ ডিভাইস চেকলিস্ট: `docs/reminders_manual_test.md` ও `docs/push_manual_test.md`।
 
@@ -286,4 +246,8 @@ lock করা থাকে (`notificationTypeLocked`: "ফোনেই তৈ�
 | সিঙ্ক ও lifecycle | `lib/features/notifications/presentation/reminder_sync_controller.dart`, `reminder_providers.dart`, `lifecycle_observer.dart` |
 | ইনবক্স (ডেটা/লজিক/UI) | `lib/features/notifications/domain/inbox_*.dart`, `virtual_inbox.dart`, `data/firestore_inbox_repository.dart`, `presentation/inbox_*.dart` |
 | সেটিংস ও হেল্প স্ক্রিন | `lib/features/notifications/presentation/notification_settings_screen.dart`, `reminders_help_screen.dart` |
+| স্বাস্থ্য কার্ড | `lib/features/notifications/domain/notification_health.dart`, `presentation/notification_health_card.dart`, `notification_health_providers.dart` |
+| প্রিসেট ও আসন্ন তালিকা | `lib/features/notifications/domain/reminder_preset.dart`, `presentation/widgets/reminder_preset_picker.dart`, `upcoming_reminders_list.dart` |
+| পরিবারের নিয়ম (admin) | `lib/features/notifications/presentation/family_rules_screen.dart`, `family_rules_controller.dart`, `family_rules_state.dart`, `widgets/family_rules_*.dart` |
+| সমস্যা খুঁজুন ও পরীক্ষা | `lib/features/notifications/domain/troubleshoot.dart`, `presentation/troubleshoot_screen.dart`, `troubleshoot_actions.dart` |
 | বাংলা টেক্সট | `lib/core/localization/arb/app_bn.arb` (`reminder*`, `notif*`, `inbox*`) |

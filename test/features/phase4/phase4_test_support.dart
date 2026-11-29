@@ -5,6 +5,7 @@ import 'package:family_hub/core/errors/app_failure.dart';
 import 'package:family_hub/core/errors/result.dart';
 import 'package:family_hub/core/localization/app_formatters.dart';
 import 'package:family_hub/core/localization/l10n_ext.dart';
+import 'package:family_hub/core/notifications/domain/planned_notification.dart';
 import 'package:family_hub/core/notifications/domain/push_diagnostics.dart';
 import 'package:family_hub/core/notifications/domain/reminder_settings.dart';
 import 'package:family_hub/core/notifications/presentation/push_providers.dart';
@@ -45,17 +46,19 @@ import 'package:family_hub/features/notifications/domain/inbox_port.dart';
 import 'package:family_hub/features/notifications/domain/member_notification_prefs.dart';
 import 'package:family_hub/features/notifications/domain/notification_defaults.dart';
 import 'package:family_hub/features/notifications/domain/notification_delivery_settings.dart';
-import 'package:family_hub/features/notifications/presentation/delivery_admin_screen.dart';
+import 'package:family_hub/features/notifications/presentation/family_rules_screen.dart';
 import 'package:family_hub/features/notifications/presentation/inbox_providers.dart';
 import 'package:family_hub/features/notifications/presentation/inbox_screen.dart';
 import 'package:family_hub/features/notifications/presentation/notification_providers.dart';
 import 'package:family_hub/features/notifications/presentation/notification_settings_screen.dart';
+import 'package:family_hub/features/notifications/presentation/reminder_providers.dart';
 import 'package:family_hub/modules/family_module.dart';
 import 'package:family_hub/modules/module_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
+import '../../support/fake_reminder_scheduler.dart';
 import '../../support/screen_states.dart';
 
 /// A Phase 4 screen together with the overrides that drive it into a state.
@@ -153,16 +156,16 @@ final List<Phase4Screen> phase4Screens = [
     ],
   ),
   Phase4Screen(
-    'DeliveryAdminScreen',
-    () => const DeliveryAdminScreen(),
+    'FamilyRulesScreen',
+    () => const FamilyRulesScreen(),
     (state) => [
       ...phase4Base(state),
       deliveryPolicyProvider.overrideWith(
         (ref, familyId) =>
             phase4Stream(state, NotificationDeliverySettings.defaults()),
       ),
-      pushDiagnosticsProvider.overrideWith(
-        (ref) => Stream.value(const PushDiagnostics()),
+      familyDefaultsProvider.overrideWith(
+        (ref, familyId) => phase4Stream(state, NotificationDefaults.defaults),
       ),
     ],
   ),
@@ -181,6 +184,14 @@ final List<Phase4Screen> phase4Screens = [
       }),
       familyDefaultsProvider.overrideWith(
         (ref, familyId) => phase4Stream(state, NotificationDefaults.defaults),
+      ),
+      // The health card and the upcoming list read the phone and the plan.
+      reminderSchedulerProvider.overrideWithValue(FakeReminderScheduler()),
+      reminderPlanProvider.overrideWithValue(
+        const AsyncData<List<PlannedNotification>>(<PlannedNotification>[]),
+      ),
+      pushDiagnosticsProvider.overrideWith(
+        (ref) => Stream.value(const PushDiagnostics()),
       ),
     ],
   ),

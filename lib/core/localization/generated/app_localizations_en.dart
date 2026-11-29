@@ -6435,4 +6435,267 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get needsCoverMoveDefaultReason => 'Moved to Needs cover by a manager';
+
+  @override
+  String get choresSettingsTabPlanning => 'Planning';
+
+  @override
+  String get choresSettingsTabRules => 'Rules';
+
+  @override
+  String get choresSettingsTabLists => 'Lists';
+
+  @override
+  String get choresSettingsNotificationsRowTitle => 'Chore notifications';
+
+  @override
+  String get choresSettingsNotificationsRowSubtitle =>
+      'Reminder timings and delivery are set in the family notification rules';
+
+  @override
+  String get notificationFamilyRulesTitle => 'Family notification rules';
+
+  @override
+  String get notificationFamilyRulesIntro =>
+      'These rules are the starting point for everyone in the family. Each member can still change their own reminders.';
+
+  @override
+  String get notificationFamilyRulesLinkSubtitle =>
+      'Family-wide reminder timings, quiet hours and push or normal delivery';
+
+  @override
+  String get notificationRulesNotAllowed =>
+      'Only family administrators and managers can open this page.';
+
+  @override
+  String notificationRulesCategorySwitch(String category) {
+    return '$category notifications on by default';
+  }
+
+  @override
+  String get notificationRulesQuietTitle =>
+      'Quiet hours for everyone (default)';
+
+  @override
+  String get notificationRulesSaved => 'Family notification rules saved';
+
+  @override
+  String get notificationHealthAllGood => 'All good — reminders can reach you';
+
+  @override
+  String notificationHealthNeedsAttention(String count) {
+    return 'Needs attention: $count';
+  }
+
+  @override
+  String get notificationHealthSyncFailed =>
+      'Reminders could not be scheduled on this phone';
+
+  @override
+  String get notificationHealthDetails => 'More details';
+
+  @override
+  String get notificationHealthBatteryTip =>
+      'Battery saver can delay reminders on some phones';
+
+  @override
+  String get reminderPresetLight => 'Light';
+
+  @override
+  String get reminderPresetStandard => 'Standard';
+
+  @override
+  String get reminderPresetStrong => 'Strong';
+
+  @override
+  String get reminderPresetCustom => 'Custom';
+
+  @override
+  String reminderPresetSummary(String minutes) {
+    return 'A reminder $minutes min before the chore is due';
+  }
+
+  @override
+  String get reminderPresetAtDueOnly => 'A reminder only when the chore is due';
+
+  @override
+  String get upcomingRemindersTitle => 'Upcoming reminders';
+
+  @override
+  String get upcomingRemindersEmpty =>
+      'No reminders are scheduled for the next 7 days.';
+
+  @override
+  String get upcomingRemindersError => 'Upcoming reminders could not be shown.';
+
+  @override
+  String get upcomingWhyDue => 'Why: a reminder when the chore is due';
+
+  @override
+  String get upcomingWhyBefore => 'Why: the lead time you chose';
+
+  @override
+  String get upcomingWhyOverdue =>
+      'Why: a second reminder if the chore is overdue';
+
+  @override
+  String get upcomingWhyNudge =>
+      'Why: the evening nudge for a chore with no set time';
+
+  @override
+  String get upcomingWhySummary => 'Why: your morning summary';
+
+  @override
+  String get upcomingWhyContribution => 'Why: the contribution due day';
+
+  @override
+  String get upcomingWhyMonthEnd => 'Why: the month-end reminder';
+
+  @override
+  String get notificationTroubleshootOpen => 'Troubleshoot and test';
+
+  @override
+  String get troubleshootIntro =>
+      'These tests run on this phone and work on the free plan.';
+
+  @override
+  String get troubleshootDeliveryHeading => 'Delivery';
+
+  @override
+  String get troubleshootAppearanceHeading => 'Look and tap';
+
+  @override
+  String get troubleshootSupportHeading => 'Support';
+
+  @override
+  String get troubleshootShowNow => 'Show now';
+
+  @override
+  String get troubleshootShowNowHint => 'Checks the permission and the channel';
+
+  @override
+  String get troubleshootInOneMinute => 'In 1 minute — close the app';
+
+  @override
+  String get troubleshootInOneMinuteHint =>
+      'Proves reminders arrive while the app is closed';
+
+  @override
+  String get troubleshootInOneMinuteScheduled =>
+      'Scheduled. Close the app now; it should arrive in about a minute.';
+
+  @override
+  String get troubleshootExactAlarm => 'Exact-alarm check';
+
+  @override
+  String get troubleshootExactAlarmHint =>
+      'Tells whether this phone allows exact reminder times';
+
+  @override
+  String get troubleshootExactResultExact =>
+      'Exact: reminders fire at the exact minute.';
+
+  @override
+  String get troubleshootExactResultInexact =>
+      'Inexact: reminders may arrive a few minutes late.';
+
+  @override
+  String get troubleshootQuiet => 'Quiet-hours check';
+
+  @override
+  String get troubleshootQuietHint =>
+      'Would a reminder right now be delivered?';
+
+  @override
+  String get troubleshootQuietSilenced =>
+      'A reminder now would be silenced until quiet hours end.';
+
+  @override
+  String get troubleshootQuietDelivered => 'A reminder now would be delivered.';
+
+  @override
+  String get troubleshootSamples => 'One sample per channel';
+
+  @override
+  String get troubleshootSamplesHint =>
+      'Check the sound, icon and importance of each channel';
+
+  @override
+  String get troubleshootSamplesSent => 'Five samples sent.';
+
+  @override
+  String troubleshootSampleTitle(String name) {
+    return 'Test: $name';
+  }
+
+  @override
+  String get troubleshootTapRouting => 'Tap-routing test';
+
+  @override
+  String get troubleshootTapRoutingHint =>
+      'Sends a sample for each screen a notification can open; tap each one';
+
+  @override
+  String get troubleshootTapRoutingSent =>
+      'Samples sent. Tap each one and check which screen opens.';
+
+  @override
+  String get troubleshootDisabledModule => 'Disabled-module check';
+
+  @override
+  String get troubleshootDisabledModuleHint =>
+      'A link into a switched-off module must open Home';
+
+  @override
+  String get troubleshootDisabledModuleOk =>
+      'OK: a link into a switched-off module opens Home.';
+
+  @override
+  String get troubleshootDisabledModuleBad =>
+      'Problem: a link into a switched-off module did not open Home.';
+
+  @override
+  String get troubleshootCopyReport => 'Copy report';
+
+  @override
+  String get troubleshootCopyReportHint =>
+      'Copies phone details for support. It never includes the push token.';
+
+  @override
+  String get troubleshootReportCopied => 'Report copied.';
+
+  @override
+  String get troubleshootPushTools => 'Push tools (developer)';
+
+  @override
+  String get troubleshootCopyToken => 'Copy push token';
+
+  @override
+  String get troubleshootCopyTokenHint =>
+      'For pasting into the Firebase Console; it is not shown on screen';
+
+  @override
+  String get troubleshootTokenCopied => 'Token copied.';
+
+  @override
+  String get troubleshootTokenMissing => 'No token yet on this phone.';
+
+  @override
+  String get troubleshootConsoleTitle =>
+      'Test a push from the Firebase Console';
+
+  @override
+  String get troubleshootConsoleStep1 =>
+      'Open the Firebase Console and choose Messaging.';
+
+  @override
+  String get troubleshootConsoleStep2 =>
+      'Create a new campaign and choose a notification message.';
+
+  @override
+  String get troubleshootConsoleStep3 =>
+      'Send a test message and paste the copied token.';
+
+  @override
+  String get troubleshootConsoleStep4 => 'Check “Last push received” above.';
 }

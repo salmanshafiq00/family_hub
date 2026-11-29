@@ -132,8 +132,20 @@ abstract final class AppRoutes {
   /// P4-16. Reminder switches, timings and quiet hours.
   static const String notificationSettings = '/settings/notifications';
 
-  /// P4-16. Push or normal delivery per notification type (admin).
+  /// P4-16. Old address of the delivery screen. NS-02 merged it into
+  /// [notificationFamilyRules]; the router redirects this path there so old
+  /// links keep working.
   static const String notificationDelivery = '/settings/notifications/delivery';
+
+  /// NS-02. Family notification rules (admin and managers): default reminder
+  /// timings, quiet hours and Normal/Push per type. `?category=chores|bazar|
+  /// family` preselects a category chip.
+  static const String notificationFamilyRules =
+      '/settings/notifications/family-rules';
+
+  /// NS-05. Troubleshoot and test page (local tests, report, push tools).
+  static const String notificationTroubleshoot =
+      '/settings/notifications/troubleshoot';
 
   /// P4-16. "Reminders not working?" diagnostics.
   static const String remindersHelp = '/settings/notifications/help';

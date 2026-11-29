@@ -2,9 +2,9 @@ part of 'chore_settings_screen.dart';
 
 /// Keeps each tab scrollable and preserves state across tab switching.
 class _TabScroll extends StatefulWidget {
-  const _TabScroll({required this.child});
+  const _TabScroll({required this.children});
 
-  final Widget child;
+  final List<Widget> children;
 
   @override
   State<_TabScroll> createState() => _TabScrollState();
@@ -20,7 +20,7 @@ class _TabScrollState extends State<_TabScroll>
     super.build(context);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-      children: [widget.child],
+      children: widget.children,
     );
   }
 }
@@ -177,6 +177,43 @@ class _SaveBar extends StatelessWidget {
                 onPressed: form.isDirty ? () => onSave() : null,
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The one row on the Planning tab that leaves this page: chore reminders and
+/// delivery are family notification rules, set on their own page with their
+/// own Save (NS-02).
+class _NotificationRulesRow extends StatelessWidget {
+  const _NotificationRulesRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final t = context.tokens;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: t.surface,
+          borderRadius: BorderRadius.circular(t.radiusMd),
+          boxShadow: t.elevation1,
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: ListTile(
+            key: const ValueKey<String>('chore_notifications_row'),
+            minTileHeight: 56,
+            leading: Icon(Icons.notifications_outlined, color: t.accent),
+            title: Text(l10n.choresSettingsNotificationsRowTitle),
+            subtitle: Text(l10n.choresSettingsNotificationsRowSubtitle),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => context.push(
+              '${AppRoutes.notificationFamilyRules}?category=chores',
+            ),
           ),
         ),
       ),

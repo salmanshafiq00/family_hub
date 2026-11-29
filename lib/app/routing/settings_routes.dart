@@ -4,10 +4,12 @@ import 'package:family_hub/app/theme/dev_tokens_screen.dart';
 import 'package:family_hub/features/activity/presentation/activity_feed_screen.dart';
 import 'package:family_hub/features/dashboard/presentation/customize_dashboard_screen.dart';
 import 'package:family_hub/features/dashboard/presentation/dashboard_access_screen.dart';
-import 'package:family_hub/features/notifications/presentation/delivery_admin_screen.dart';
+import 'package:family_hub/core/notifications/domain/notification_type.dart';
+import 'package:family_hub/features/notifications/presentation/family_rules_screen.dart';
 import 'package:family_hub/features/notifications/presentation/inbox_screen.dart';
 import 'package:family_hub/features/notifications/presentation/notification_settings_screen.dart';
 import 'package:family_hub/features/notifications/presentation/reminders_help_screen.dart';
+import 'package:family_hub/features/notifications/presentation/troubleshoot_screen.dart';
 import 'package:family_hub/features/settings/presentation/language_settings_screen.dart';
 import 'package:family_hub/features/settings/presentation/security_screen.dart';
 import 'package:family_hub/features/settings/presentation/theme_settings_screen.dart';
@@ -40,9 +42,24 @@ List<RouteBase> settingsRoutes(Flavor flavor) => [
     path: AppRoutes.notificationSettings,
     builder: (context, state) => const NotificationSettingsScreen(),
   ),
+  // NS-02: the old delivery screen now lives in the family rules page. The
+  // redirect keeps old links, bookmarks and notification payloads working.
   GoRoute(
     path: AppRoutes.notificationDelivery,
-    builder: (context, state) => const DeliveryAdminScreen(),
+    redirect: (context, state) => AppRoutes.notificationFamilyRules,
+  ),
+  GoRoute(
+    path: AppRoutes.notificationFamilyRules,
+    builder: (context, state) {
+      final name = state.uri.queryParameters['category'];
+      return FamilyRulesScreen(
+        initialCategory: NotificationCategory.values.asNameMap()[name],
+      );
+    },
+  ),
+  GoRoute(
+    path: AppRoutes.notificationTroubleshoot,
+    builder: (context, state) => const TroubleshootScreen(),
   ),
   GoRoute(
     path: AppRoutes.remindersHelp,

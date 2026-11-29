@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:family_hub/app/routing/app_routes.dart';
 import 'package:family_hub/app/theme/app_tokens.dart';
 import 'package:family_hub/core/localization/generated/app_localizations.dart';
 import 'package:family_hub/core/localization/l10n_ext.dart';
@@ -7,27 +10,28 @@ import 'package:family_hub/features/chores/settings/presentation/chore_settings_
 import 'package:family_hub/features/chores/settings/presentation/chore_settings_state.dart';
 import 'package:family_hub/features/chores/settings/presentation/widgets/calendar_defaults_section.dart';
 import 'package:family_hub/features/chores/settings/presentation/widgets/catalog_sections.dart';
-import 'package:family_hub/features/chores/settings/presentation/widgets/chore_delivery_section.dart';
 import 'package:family_hub/features/chores/settings/presentation/widgets/generation_section.dart';
 import 'package:family_hub/features/chores/settings/presentation/widgets/house_rules_section.dart';
 import 'package:family_hub/features/chores/settings/presentation/widgets/policies_section.dart';
-import 'package:family_hub/features/chores/settings/presentation/widgets/reminders_section.dart';
 import 'package:family_hub/features/family/presentation/permission_providers.dart';
 import 'package:family_hub/shared/widgets/busy_button.dart';
 import 'package:family_hub/shared/widgets/empty_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 part 'chore_settings_screen_parts.dart';
 
 /// The chore settings page (P3-17): every field of `ChoreSettings` is edited
 /// here, and nothing else in the app hard-codes them (D-P3-4).
 ///
-/// Six sections organized into top tabs, ONE Save for all of them. The draft
-/// lives in [ChoreSettingsController]; this widget only draws it. Saving needs
-/// the server, so offline it keeps the draft and says so. Leaving with unsaved
-/// edits asks first, and each section can go back to its defaults (after a
-/// confirmation; templates are never deleted by it).
+/// Three top tabs (Planning, Rules, Lists) that fit without sideways
+/// scrolling, ONE Save for all of them. Notification reminders and delivery are
+/// not here: the Planning tab links to the family notification rules page.
+/// The draft lives in [ChoreSettingsController]; this widget only draws it.
+/// Saving needs the server, so offline it keeps the draft and says so. Leaving
+/// with unsaved edits asks first, and each section can go back to its defaults
+/// (after a confirmation; templates are never deleted by it).
 class ChoreSettingsScreen extends ConsumerWidget {
   const ChoreSettingsScreen({super.key});
 
@@ -63,6 +67,12 @@ class ChoreSettingsScreen extends ConsumerWidget {
     });
 
     final t = context.tokens;
+    // Two lines of tab text must fit when the system font is enlarged, so the
+    // tab bar grows with the text scale instead of clipping.
+    final tabHeight = math.max(
+      48.0,
+      MediaQuery.textScalerOf(context).scale(14) * 2.4 + 16,
+    );
 
     return PopScope(
       canPop: !form.isDirty,
@@ -75,21 +85,25 @@ class ChoreSettingsScreen extends ConsumerWidget {
         }
       },
       child: DefaultTabController(
-        length: ChoreSettingsSection.values.length,
+        length: ChoreSettingsTab.values.length,
         child: Scaffold(
           appBar: AppBar(
             title: Text(l10n.choresSettingsTitle),
             bottom: TabBar(
-              isScrollable: true,
-              tabAlignment: TabAlignment.start,
               tabs: [
-                for (final section in ChoreSettingsSection.values)
+                for (final tab in ChoreSettingsTab.values)
                   Tab(
-                    key: ValueKey<String>('tab_${section.name}'),
+                    key: ValueKey<String>('tab_${tab.name}'),
+                    height: tabHeight,
                     child: Badge(
-                      isLabelVisible: form.isSectionDirty(section),
+                      isLabelVisible: form.isTabDirty(tab),
                       backgroundColor: t.accent,
-                      child: Text(_sectionTitle(l10n, section)),
+                      child: Text(
+                        _tabTitle(l10n, tab),
+                        maxLines: 2,
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ),
               ],
@@ -98,81 +112,64 @@ class ChoreSettingsScreen extends ConsumerWidget {
           body: TabBarView(
             children: [
               _TabScroll(
-                child: _SectionCard(
-                  title: l10n.choresSettingsCalendarTitle,
-                  section: ChoreSettingsSection.calendar,
-                  child: CalendarDefaultsSection(
-                    draft: form.draft,
-                    onChanged: controller.setDraft,
-                  ),
-                ),
-              ),
-              _TabScroll(
-                child: _SectionCard(
-                  title: l10n.choresSettingsGenerationTitle,
-                  section: ChoreSettingsSection.generation,
-                  child: GenerationSection(
-                    draft: form.draft,
-                    onChanged: controller.setDraft,
-                  ),
-                ),
-              ),
-              _TabScroll(
-                child: _SectionCard(
-                  title: l10n.choresSettingsCatalogsTitle,
-                  section: ChoreSettingsSection.catalogs,
-                  child: CatalogSections(
-                    draft: form.draft,
-                    onChanged: controller.setDraft,
-                  ),
-                ),
-              ),
-              _TabScroll(
-                child: _SectionCard(
-                  title: l10n.choresSettingsPoliciesTitle,
-                  section: ChoreSettingsSection.policies,
-                  child: PoliciesSection(
-                    draft: form.draft,
-                    policy: form.policy,
-                    completeForOthers: form.completeForOthers,
-                    onSettingsChanged: controller.setDraft,
-                    onPolicyChanged: controller.setPolicy,
-                    onCompleteForOthersChanged: (v) =>
-                        controller.setCompleteForOthers(value: v),
-                  ),
-                ),
-              ),
-              _TabScroll(
-                child: _SectionCard(
-                  title: l10n.choresSettingsHouseRulesTitle,
-                  section: ChoreSettingsSection.houseRules,
-                  child: HouseRulesSection(
-                    houseRules: form.draft.houseRules,
-                    onChanged: (text) => controller.setDraft(
-                      form.draft.copyWith(houseRules: text),
+                children: [
+                  const _NotificationRulesRow(),
+                  _SectionCard(
+                    title: l10n.choresSettingsCalendarTitle,
+                    section: ChoreSettingsSection.calendar,
+                    child: CalendarDefaultsSection(
+                      draft: form.draft,
+                      onChanged: controller.setDraft,
                     ),
                   ),
-                ),
+                  _SectionCard(
+                    title: l10n.choresSettingsGenerationTitle,
+                    section: ChoreSettingsSection.generation,
+                    child: GenerationSection(
+                      draft: form.draft,
+                      onChanged: controller.setDraft,
+                    ),
+                  ),
+                ],
               ),
               _TabScroll(
-                child: _SectionCard(
-                  title: l10n.choresSettingsRemindersTitle,
-                  section: ChoreSettingsSection.reminders,
-                  child: RemindersSection(
-                    defaults: form.notificationDefaults,
-                    onChanged: controller.setNotificationDefaults,
+                children: [
+                  _SectionCard(
+                    title: l10n.choresSettingsPoliciesTitle,
+                    section: ChoreSettingsSection.policies,
+                    child: PoliciesSection(
+                      draft: form.draft,
+                      policy: form.policy,
+                      completeForOthers: form.completeForOthers,
+                      onSettingsChanged: controller.setDraft,
+                      onPolicyChanged: controller.setPolicy,
+                      onCompleteForOthersChanged: (v) =>
+                          controller.setCompleteForOthers(value: v),
+                    ),
                   ),
-                ),
+                  _SectionCard(
+                    title: l10n.choresSettingsHouseRulesTitle,
+                    section: ChoreSettingsSection.houseRules,
+                    child: HouseRulesSection(
+                      houseRules: form.draft.houseRules,
+                      onChanged: (text) => controller.setDraft(
+                        form.draft.copyWith(houseRules: text),
+                      ),
+                    ),
+                  ),
+                ],
               ),
               _TabScroll(
-                child: _SectionCard(
-                  title: l10n.choresSettingsDeliveryTitle,
-                  section: ChoreSettingsSection.delivery,
-                  child: ChoreDeliverySection(
-                    settings: form.deliverySettings,
-                    onChanged: controller.setDeliverySettings,
+                children: [
+                  _SectionCard(
+                    title: l10n.choresSettingsCatalogsTitle,
+                    section: ChoreSettingsSection.catalogs,
+                    child: CatalogSections(
+                      draft: form.draft,
+                      onChanged: controller.setDraft,
+                    ),
                   ),
-                ),
+                ],
               ),
             ],
           ),
@@ -182,18 +179,12 @@ class ChoreSettingsScreen extends ConsumerWidget {
     );
   }
 
-  static String _sectionTitle(
-    AppLocalizations l10n,
-    ChoreSettingsSection section,
-  ) => switch (section) {
-    ChoreSettingsSection.calendar => l10n.choresSettingsCalendarTitle,
-    ChoreSettingsSection.generation => l10n.choresSettingsGenerationTitle,
-    ChoreSettingsSection.catalogs => l10n.choresSettingsCatalogsTitle,
-    ChoreSettingsSection.policies => l10n.choresSettingsPoliciesTitle,
-    ChoreSettingsSection.houseRules => l10n.choresSettingsHouseRulesTitle,
-    ChoreSettingsSection.reminders => l10n.choresSettingsRemindersTitle,
-    ChoreSettingsSection.delivery => l10n.choresSettingsDeliveryTitle,
-  };
+  static String _tabTitle(AppLocalizations l10n, ChoreSettingsTab tab) =>
+      switch (tab) {
+        ChoreSettingsTab.planning => l10n.choresSettingsTabPlanning,
+        ChoreSettingsTab.rules => l10n.choresSettingsTabRules,
+        ChoreSettingsTab.lists => l10n.choresSettingsTabLists,
+      };
 
   static Future<bool> _confirmDiscard(BuildContext context) async {
     final l10n = context.l10n;

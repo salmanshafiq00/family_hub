@@ -3,19 +3,21 @@ import 'package:family_hub/app/routing/app_routes.dart';
 import 'package:family_hub/core/errors/app_failure.dart';
 import 'package:family_hub/core/localization/l10n_ext.dart';
 import 'package:family_hub/core/notifications/domain/delivery_policy.dart';
+import 'package:family_hub/core/notifications/domain/reminder_settings.dart';
 import 'package:family_hub/core/permissions/permission.dart';
 import 'package:family_hub/features/family/presentation/family_providers.dart';
 import 'package:family_hub/features/family/presentation/permission_providers.dart';
 import 'package:family_hub/features/notifications/domain/member_notification_prefs.dart';
+import 'package:family_hub/features/notifications/domain/reminder_preset.dart';
 import 'package:family_hub/features/notifications/domain/notification_defaults.dart';
 import 'package:family_hub/features/notifications/presentation/notification_providers.dart';
-import 'package:family_hub/features/notifications/presentation/widgets/test_notification_button.dart';
+import 'package:family_hub/features/notifications/presentation/notification_health_card.dart';
 import 'package:family_hub/features/notifications/presentation/widgets/category_section.dart';
-import 'package:family_hub/features/notifications/presentation/widgets/family_defaults_section.dart';
-import 'package:family_hub/features/notifications/presentation/widgets/permission_banner.dart';
 import 'package:family_hub/features/notifications/presentation/widgets/quiet_hours_section.dart';
 import 'package:family_hub/features/notifications/presentation/widgets/summary_section.dart';
+import 'package:family_hub/features/notifications/presentation/widgets/reminder_preset_picker.dart';
 import 'package:family_hub/features/notifications/presentation/widgets/timings_section.dart';
+import 'package:family_hub/features/notifications/presentation/widgets/upcoming_reminders_list.dart';
 import 'package:family_hub/shared/widgets/error_view.dart';
 import 'package:family_hub/shared/widgets/loading_view.dart';
 import 'package:family_hub/shared/widgets/home_fallback_back.dart';
@@ -36,6 +38,7 @@ class NotificationSettingsScreen extends ConsumerStatefulWidget {
 class _NotificationSettingsScreenState
     extends ConsumerState<NotificationSettingsScreen> {
   bool _saving = false;
+  bool _customOpen = false;
 
   Future<void> _savePrefs(MemberNotificationPrefs prefs) async {
     final familyId = ref.read(currentFamilyIdProvider);
@@ -58,21 +61,24 @@ class _NotificationSettingsScreenState
     }
   }
 
-  Future<void> _saveDefaults(NotificationDefaults defaults) async {
-    final familyId = ref.read(currentFamilyIdProvider);
-    final uid = ref.read(currentUidProvider);
-    if (familyId == null || uid == null || _saving) return;
-    setState(() => _saving = true);
-    final result = await ref
-        .read(updateNotificationDefaultsProvider)
-        .call(actorUid: uid, familyId: familyId, settings: defaults);
-    if (!mounted) return;
-    setState(() => _saving = false);
-    if (result.failureOrNull != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.notificationSaveFailed)),
-      );
+  /// A preset is a shortcut over the offsets list: it fills them in, nothing
+  /// else is stored.
+  Future<void> _applyPreset(
+    ReminderPreset preset,
+    ReminderSettings settings,
+    MemberNotificationPrefs member,
+  ) async {
+    setState(() => _customOpen = false);
+    if (_sameInts(preset.offsetsMinutes, settings.defaultOffsetsMinutes)) {
+      return;
     }
+    await _savePrefs(
+      member.copyWith(
+        reminderOverrides: member.reminderOverrides.copyWith(
+          defaultOffsetsMinutes: preset.offsetsMinutes,
+        ),
+      ),
+    );
   }
 
   @override
@@ -81,12 +87,7 @@ class _NotificationSettingsScreenState
     final familyId = ref.watch(currentFamilyIdProvider);
     final member = ref.watch(memberPrefsProvider);
     final settingsAsync = ref.watch(reminderSettingsProvider);
-    final familyDefaultsAsync = familyId == null
-        ? AsyncData<NotificationDefaults>(NotificationDefaults.defaults)
-        : ref.watch(familyDefaultsProvider(familyId));
-    final canManageDefaults = ref.can(Permission.manageNotificationDefaults);
-    final canManageDelivery = ref.can(Permission.editFamilySettings);
-    final canManageChores = ref.can(Permission.manageChoreTemplates);
+    final canManageRules = ref.can(Permission.manageNotificationDefaults);
 
     return HomeFallbackBack(
       child: Scaffold(
@@ -96,6 +97,7 @@ class _NotificationSettingsScreenState
           actions: [
             IconButton(
               tooltip: l10n.notificationHelpTitle,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               onPressed: () => context.push(AppRoutes.remindersHelp),
               icon: const Icon(Icons.help_outline),
             ),
@@ -113,15 +115,15 @@ class _NotificationSettingsScreenState
                   : () => ref.invalidate(familyDefaultsProvider(familyId)),
             ),
           ),
-          // P4-24: switches and explanations stay readable on a wide screen
-          // instead of stretching their whole width.
+          // Switches and explanations stay readable on a wide screen instead
+          // of stretching their whole width (P4-24).
           data: (settings) => Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  const PermissionBanner(),
+                  const NotificationHealthCard(),
                   const SizedBox(height: 12),
                   SwitchListTile(
                     key: const Key('notifications_master'),
@@ -140,78 +142,106 @@ class _NotificationSettingsScreenState
                   ),
                   CategorySection(
                     settings: settings,
-                    onChanged: (next) {
-                      final overrides = member.reminderOverrides.copyWith(
-                        choresEnabled:
-                            next.choresEnabled != settings.choresEnabled
-                            ? next.choresEnabled
-                            : null,
-                        bazarEnabled: next.bazarEnabled != settings.bazarEnabled
-                            ? next.bazarEnabled
-                            : null,
-                        familyEnabled:
-                            next.familyEnabled != settings.familyEnabled
-                            ? next.familyEnabled
-                            : null,
-                      );
-                      _savePrefs(member.copyWith(reminderOverrides: overrides));
-                    },
+                    onChanged: (next) => _savePrefs(
+                      member.copyWith(
+                        reminderOverrides: member.reminderOverrides.copyWith(
+                          choresEnabled:
+                              next.choresEnabled != settings.choresEnabled
+                              ? next.choresEnabled
+                              : null,
+                          bazarEnabled:
+                              next.bazarEnabled != settings.bazarEnabled
+                              ? next.bazarEnabled
+                              : null,
+                          familyEnabled:
+                              next.familyEnabled != settings.familyEnabled
+                              ? next.familyEnabled
+                              : null,
+                        ),
+                      ),
+                    ),
                   ),
                   const Divider(),
-                  TimingsSection(
-                    settings: settings,
+                  ReminderPresetPicker(
+                    offsets: settings.defaultOffsetsMinutes,
+                    customOpen: _customOpen,
                     formatters: ref.watch(appFormattersProvider),
-                    onChanged: (next) {
-                      final overrides = member.reminderOverrides.copyWith(
-                        defaultOffsetsMinutes:
-                            _sameInts(
-                              next.defaultOffsetsMinutes,
+                    onPreset: (preset) =>
+                        _applyPreset(preset, settings, member),
+                    onCustom: () => setState(() => _customOpen = true),
+                  ),
+                  _TimingsBlock(
+                    settings: settings,
+                    showOffsets:
+                        _customOpen ||
+                        ReminderPreset.matching(
                               settings.defaultOffsetsMinutes,
-                            )
-                            ? null
-                            : next.defaultOffsetsMinutes,
-                        overdueEnabled:
-                            next.overdueEnabled != settings.overdueEnabled
-                            ? next.overdueEnabled
-                            : null,
-                      );
-                      _savePrefs(member.copyWith(reminderOverrides: overrides));
-                    },
+                            ) ==
+                            null,
+                    onChanged: (next) => _savePrefs(
+                      member.copyWith(
+                        reminderOverrides: member.reminderOverrides.copyWith(
+                          defaultOffsetsMinutes:
+                              _sameInts(
+                                next.defaultOffsetsMinutes,
+                                settings.defaultOffsetsMinutes,
+                              )
+                              ? null
+                              : next.defaultOffsetsMinutes,
+                          overdueEnabled:
+                              next.overdueEnabled != settings.overdueEnabled
+                              ? next.overdueEnabled
+                              : null,
+                        ),
+                      ),
+                    ),
                   ),
                   SummarySection(
                     summary: settings.morningSummary,
                     onChanged: (next) {
                       final current = settings.morningSummary;
-                      final overrides = member.reminderOverrides.copyWith(
-                        morningSummaryEnabled: next.enabled != current.enabled
-                            ? next.enabled
-                            : null,
-                        morningSummaryMinutes: next.minutes != current.minutes
-                            ? next.minutes
-                            : null,
+                      _savePrefs(
+                        member.copyWith(
+                          reminderOverrides: member.reminderOverrides.copyWith(
+                            morningSummaryEnabled:
+                                next.enabled != current.enabled
+                                ? next.enabled
+                                : null,
+                            morningSummaryMinutes:
+                                next.minutes != current.minutes
+                                ? next.minutes
+                                : null,
+                          ),
+                        ),
                       );
-                      _savePrefs(member.copyWith(reminderOverrides: overrides));
                     },
                   ),
                   QuietHoursSection(
                     quiet: settings.quiet,
                     onChanged: (next) {
                       final current = settings.quiet;
-                      final overrides = member.reminderOverrides.copyWith(
-                        quietEnabled: next.enabled != current.enabled
-                            ? next.enabled
-                            : null,
-                        quietStartMinutes:
-                            next.startMinutes != current.startMinutes
-                            ? next.startMinutes
-                            : null,
-                        quietEndMinutes: next.endMinutes != current.endMinutes
-                            ? next.endMinutes
-                            : null,
+                      _savePrefs(
+                        member.copyWith(
+                          reminderOverrides: member.reminderOverrides.copyWith(
+                            quietEnabled: next.enabled != current.enabled
+                                ? next.enabled
+                                : null,
+                            quietStartMinutes:
+                                next.startMinutes != current.startMinutes
+                                ? next.startMinutes
+                                : null,
+                            quietEndMinutes:
+                                next.endMinutes != current.endMinutes
+                                ? next.endMinutes
+                                : null,
+                          ),
+                        ),
                       );
-                      _savePrefs(member.copyWith(reminderOverrides: overrides));
                     },
                   ),
+                  const Divider(),
+                  const UpcomingRemindersList(),
+                  const Divider(),
                   SwitchListTile(
                     key: const Key('notifications_push_member'),
                     contentPadding: EdgeInsets.zero,
@@ -227,38 +257,26 @@ class _NotificationSettingsScreenState
                               _savePrefs(member.copyWith(pushEnabled: value))
                         : null,
                   ),
-                  if (canManageDefaults && familyDefaultsAsync.hasValue)
-                    FamilyDefaultsSection(
-                      defaults: familyDefaultsAsync.requireValue,
-                      busy: _saving,
-                      onSave: _saveDefaults,
-                    ),
-                  if (canManageDelivery)
+                  if (canManageRules)
                     ListTile(
-                      key: const Key('notification_delivery_admin_link'),
+                      key: const Key('notification_family_rules_link'),
                       contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.compare_arrows),
-                      title: Text(l10n.notificationDeliveryTitle),
-                      onTap: () => context.push(AppRoutes.notificationDelivery),
-                    ),
-                  if (canManageChores)
-                    ListTile(
-                      key: const Key('notification_chores_settings_link'),
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.cleaning_services_outlined),
-                      title: Text(l10n.notificationOpenChoreSettings),
-                      subtitle: Text(l10n.notificationChoresSettingsLink),
+                      leading: const Icon(Icons.rule_rounded),
+                      title: Text(l10n.notificationFamilyRulesTitle),
+                      subtitle: Text(l10n.notificationFamilyRulesLinkSubtitle),
                       trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.go(AppRoutes.choresSettings),
+                      onTap: () =>
+                          context.push(AppRoutes.notificationFamilyRules),
                     ),
                   ListTile(
-                    key: const Key('notification_help_link'),
+                    key: const Key('notification_troubleshoot_link'),
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.help_outline),
-                    title: Text(l10n.notificationHelpTitle),
-                    onTap: () => context.push(AppRoutes.remindersHelp),
+                    leading: const Icon(Icons.build_circle_outlined),
+                    title: Text(l10n.notificationTroubleshootOpen),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () =>
+                        context.push(AppRoutes.notificationTroubleshoot),
                   ),
-                  const TestNotificationButton(),
                   TextButton(
                     key: const Key('notification_use_family_defaults'),
                     onPressed: _saving

@@ -27,3 +27,35 @@ String _effectivePushReason(
     DeliveryReason.notPushCapable => l10n.notificationNormal,
   };
 }
+
+/// The custom offset chips (only when the member opened "Custom" or the saved
+/// offsets match no preset) plus the overdue switch, which is always shown.
+class _TimingsBlock extends ConsumerWidget {
+  const _TimingsBlock({
+    required this.settings,
+    required this.showOffsets,
+    required this.onChanged,
+  });
+
+  final ReminderSettings settings;
+  final bool showOffsets;
+  final ValueChanged<ReminderSettings> onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (showOffsets) {
+      return TimingsSection(
+        settings: settings,
+        formatters: ref.watch(appFormattersProvider),
+        onChanged: onChanged,
+      );
+    }
+    return SwitchListTile(
+      key: const Key('notifications_overdue'),
+      contentPadding: EdgeInsets.zero,
+      title: Text(context.l10n.notificationOverdue),
+      value: settings.overdueEnabled,
+      onChanged: (value) => onChanged(settings.copyWith(overdueEnabled: value)),
+    );
+  }
+}

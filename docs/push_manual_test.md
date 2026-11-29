@@ -1,5 +1,11 @@
 # FCM push client manual test
 
+> **In-app version (NS-05):** in the dev flavor, an administrator sees "Push
+> tools" on Settings > Notifications > "Troubleshoot and test": Copy push token
+> (copied to the clipboard, never shown), Last push received, and the four
+> Firebase Console steps. The token is never part of "Copy report". Status of
+> this checklist: **Not run.**
+
 Use an Android device with a Firebase-configured build and a verified account.
 P4-15's server sender and P4-17's foreground notification bridge are separate
 steps; for this checklist, send a test notification from the Firebase console

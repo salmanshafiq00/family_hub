@@ -131,8 +131,8 @@ void main() {
       expect(h.path(tester), '/welcome');
     });
 
-    group('notification delivery settings permission', () {
-      testWidgets('a member is redirected away from delivery settings', (
+    group('family notification rules permission', () {
+      testWidgets('a member is redirected away from the old delivery path', (
         tester,
       ) async {
         final h = await _pumpApp(
@@ -147,7 +147,24 @@ void main() {
         expect(h.path(tester), AppRoutes.home);
       });
 
-      testWidgets('an admin can open delivery settings', (tester) async {
+      testWidgets('a member is redirected away from the rules page', (
+        tester,
+      ) async {
+        final h = await _pumpApp(
+          tester,
+          user: _verified,
+          hasProfile: true,
+          membership: MembershipStatus.active,
+          role: MemberRole.member,
+        );
+        h.router(tester).go(AppRoutes.notificationFamilyRules);
+        await tester.pumpAndSettle();
+        expect(h.path(tester), AppRoutes.home);
+      });
+
+      testWidgets('the old delivery path redirects an admin to the rules', (
+        tester,
+      ) async {
         final h = await _pumpApp(
           tester,
           user: _verified,
@@ -157,7 +174,7 @@ void main() {
         );
         h.router(tester).go(AppRoutes.notificationDelivery);
         await tester.pumpAndSettle();
-        expect(h.path(tester), AppRoutes.notificationDelivery);
+        expect(h.path(tester), AppRoutes.notificationFamilyRules);
       });
     });
 

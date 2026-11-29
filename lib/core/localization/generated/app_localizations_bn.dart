@@ -6404,4 +6404,265 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get needsCoverMoveDefaultReason =>
       'ম্যানেজার কাজটি কাভার দরকারে সরিয়েছেন';
+
+  @override
+  String get choresSettingsTabPlanning => 'পরিকল্পনা';
+
+  @override
+  String get choresSettingsTabRules => 'নিয়ম';
+
+  @override
+  String get choresSettingsTabLists => 'তালিকা';
+
+  @override
+  String get choresSettingsNotificationsRowTitle => 'কাজের নোটিফিকেশন';
+
+  @override
+  String get choresSettingsNotificationsRowSubtitle =>
+      'রিমাইন্ডারের সময় ও ডেলিভারি পরিবারের নোটিফিকেশন নিয়মে ঠিক করুন';
+
+  @override
+  String get notificationFamilyRulesTitle => 'পরিবারের নোটিফিকেশন নিয়ম';
+
+  @override
+  String get notificationFamilyRulesIntro =>
+      'এই নিয়মগুলো পরিবারের সবার শুরুর সেটিং। প্রত্যেক সদস্য নিজের রিমাইন্ডার আলাদাভাবে বদলাতে পারেন।';
+
+  @override
+  String get notificationFamilyRulesLinkSubtitle =>
+      'পরিবারের রিমাইন্ডারের সময়, নীরব সময় এবং পুশ বা সাধারণ ডেলিভারি';
+
+  @override
+  String get notificationRulesNotAllowed =>
+      'শুধু অ্যাডমিন ও ম্যানেজার এই পাতা খুলতে পারবেন।';
+
+  @override
+  String notificationRulesCategorySwitch(String category) {
+    return '$category নোটিফিকেশন ডিফল্টভাবে চালু';
+  }
+
+  @override
+  String get notificationRulesQuietTitle => 'সবার জন্য নীরব সময় (ডিফল্ট)';
+
+  @override
+  String get notificationRulesSaved =>
+      'পরিবারের নোটিফিকেশন নিয়ম সংরক্ষিত হয়েছে';
+
+  @override
+  String get notificationHealthAllGood =>
+      'সব ঠিক আছে — রিমাইন্ডার আপনার কাছে পৌঁছাবে';
+
+  @override
+  String notificationHealthNeedsAttention(String count) {
+    return 'দেখা দরকার: $count';
+  }
+
+  @override
+  String get notificationHealthSyncFailed =>
+      'এই ফোনে রিমাইন্ডার সেট করা যায়নি';
+
+  @override
+  String get notificationHealthDetails => 'আরও তথ্য';
+
+  @override
+  String get notificationHealthBatteryTip =>
+      'কিছু ফোনে ব্যাটারি সেভার রিমাইন্ডার দেরি করাতে পারে';
+
+  @override
+  String get reminderPresetLight => 'হালকা';
+
+  @override
+  String get reminderPresetStandard => 'সাধারণ';
+
+  @override
+  String get reminderPresetStrong => 'জোরালো';
+
+  @override
+  String get reminderPresetCustom => 'নিজের মতো';
+
+  @override
+  String reminderPresetSummary(String minutes) {
+    return 'কাজের সময়ের $minutes মিনিট আগে মনে করানো হবে';
+  }
+
+  @override
+  String get reminderPresetAtDueOnly => 'শুধু কাজের সময়ে মনে করানো হবে';
+
+  @override
+  String get upcomingRemindersTitle => 'আসন্ন রিমাইন্ডার';
+
+  @override
+  String get upcomingRemindersEmpty =>
+      'আগামী ৭ দিনে কোনো রিমাইন্ডার নির্ধারিত নেই।';
+
+  @override
+  String get upcomingRemindersError => 'আসন্ন রিমাইন্ডার দেখানো যায়নি।';
+
+  @override
+  String get upcomingWhyDue => 'কারণ: কাজের সময় হলে মনে করানো';
+
+  @override
+  String get upcomingWhyBefore => 'কারণ: আপনার বেছে নেওয়া আগাম সময়';
+
+  @override
+  String get upcomingWhyOverdue => 'কারণ: কাজ বাকি থাকলে আবার মনে করানো';
+
+  @override
+  String get upcomingWhyNudge =>
+      'কারণ: নির্দিষ্ট সময় ছাড়া কাজের সন্ধ্যার মনে করানো';
+
+  @override
+  String get upcomingWhySummary => 'কারণ: আপনার সকালের সারাংশ';
+
+  @override
+  String get upcomingWhyContribution => 'কারণ: চাঁদা দেওয়ার দিন';
+
+  @override
+  String get upcomingWhyMonthEnd => 'কারণ: মাস শেষের মনে করানো';
+
+  @override
+  String get notificationTroubleshootOpen => 'সমস্যা খুঁজুন ও পরীক্ষা করুন';
+
+  @override
+  String get troubleshootIntro =>
+      'এই পরীক্ষাগুলো এই ফোনেই চলে এবং বিনামূল্যের প্ল্যানে কাজ করে।';
+
+  @override
+  String get troubleshootDeliveryHeading => 'পৌঁছানো';
+
+  @override
+  String get troubleshootAppearanceHeading => 'চেহারা ও ট্যাপ';
+
+  @override
+  String get troubleshootSupportHeading => 'সহায়তা';
+
+  @override
+  String get troubleshootShowNow => 'এখনই দেখান';
+
+  @override
+  String get troubleshootShowNowHint => 'অনুমতি ও চ্যানেল ঠিক আছে কি না দেখায়';
+
+  @override
+  String get troubleshootInOneMinute => '১ মিনিট পরে — অ্যাপ বন্ধ করুন';
+
+  @override
+  String get troubleshootInOneMinuteHint =>
+      'অ্যাপ বন্ধ থাকলেও রিমাইন্ডার আসে কি না দেখায়';
+
+  @override
+  String get troubleshootInOneMinuteScheduled =>
+      'ঠিক করা হয়েছে। এখন অ্যাপ বন্ধ করুন; প্রায় এক মিনিটে আসবে।';
+
+  @override
+  String get troubleshootExactAlarm => 'সঠিক সময়ের অ্যালার্ম পরীক্ষা';
+
+  @override
+  String get troubleshootExactAlarmHint =>
+      'এই ফোন ঠিক মিনিটে রিমাইন্ডার দিতে দেয় কি না জানায়';
+
+  @override
+  String get troubleshootExactResultExact =>
+      'সঠিক: রিমাইন্ডার ঠিক মিনিটে আসবে।';
+
+  @override
+  String get troubleshootExactResultInexact =>
+      'অসঠিক: রিমাইন্ডার কয়েক মিনিট দেরিতে আসতে পারে।';
+
+  @override
+  String get troubleshootQuiet => 'নীরব সময়ের পরীক্ষা';
+
+  @override
+  String get troubleshootQuietHint => 'এখন রিমাইন্ডার এলে কি পৌঁছাবে?';
+
+  @override
+  String get troubleshootQuietSilenced =>
+      'এখন রিমাইন্ডার এলে নীরব সময় শেষ না হওয়া পর্যন্ত থামানো থাকবে।';
+
+  @override
+  String get troubleshootQuietDelivered => 'এখন রিমাইন্ডার এলে পৌঁছাবে।';
+
+  @override
+  String get troubleshootSamples => 'প্রতিটি চ্যানেলের একটি নমুনা';
+
+  @override
+  String get troubleshootSamplesHint =>
+      'প্রতিটি চ্যানেলের শব্দ, আইকন ও গুরুত্ব দেখুন';
+
+  @override
+  String get troubleshootSamplesSent => 'পাঁচটি নমুনা পাঠানো হয়েছে।';
+
+  @override
+  String troubleshootSampleTitle(String name) {
+    return 'পরীক্ষা: $name';
+  }
+
+  @override
+  String get troubleshootTapRouting => 'ট্যাপ করলে কোথায় যায় তার পরীক্ষা';
+
+  @override
+  String get troubleshootTapRoutingHint =>
+      'নোটিফিকেশন যে পাতাগুলো খুলতে পারে প্রতিটির নমুনা পাঠায়; প্রতিটিতে ট্যাপ করুন';
+
+  @override
+  String get troubleshootTapRoutingSent =>
+      'নমুনা পাঠানো হয়েছে। প্রতিটিতে ট্যাপ করে কোন পাতা খুলল দেখুন।';
+
+  @override
+  String get troubleshootDisabledModule => 'বন্ধ মডিউলের পরীক্ষা';
+
+  @override
+  String get troubleshootDisabledModuleHint =>
+      'বন্ধ মডিউলের লিংক হোমে খুলতে হবে';
+
+  @override
+  String get troubleshootDisabledModuleOk =>
+      'ঠিক আছে: বন্ধ মডিউলের লিংক হোমে খোলে।';
+
+  @override
+  String get troubleshootDisabledModuleBad =>
+      'সমস্যা: বন্ধ মডিউলের লিংক হোমে খোলেনি।';
+
+  @override
+  String get troubleshootCopyReport => 'রিপোর্ট কপি করুন';
+
+  @override
+  String get troubleshootCopyReportHint =>
+      'সহায়তার জন্য ফোনের তথ্য কপি করে। পুশ টোকেন কখনও থাকে না।';
+
+  @override
+  String get troubleshootReportCopied => 'রিপোর্ট কপি হয়েছে।';
+
+  @override
+  String get troubleshootPushTools => 'পুশ টুল (ডেভেলপার)';
+
+  @override
+  String get troubleshootCopyToken => 'পুশ টোকেন কপি করুন';
+
+  @override
+  String get troubleshootCopyTokenHint =>
+      'ফায়ারবেস কনসোলে বসানোর জন্য; স্ক্রিনে দেখানো হয় না';
+
+  @override
+  String get troubleshootTokenCopied => 'টোকেন কপি হয়েছে।';
+
+  @override
+  String get troubleshootTokenMissing => 'এই ফোনে এখনও টোকেন নেই।';
+
+  @override
+  String get troubleshootConsoleTitle => 'ফায়ারবেস কনসোল থেকে পুশ পরীক্ষা';
+
+  @override
+  String get troubleshootConsoleStep1 =>
+      'ফায়ারবেস কনসোল খুলে Messaging বেছে নিন।';
+
+  @override
+  String get troubleshootConsoleStep2 =>
+      'নতুন ক্যাম্পেইন বানিয়ে নোটিফিকেশন মেসেজ বেছে নিন।';
+
+  @override
+  String get troubleshootConsoleStep3 =>
+      'টেস্ট মেসেজ পাঠান এবং কপি করা টোকেন বসান।';
+
+  @override
+  String get troubleshootConsoleStep4 => 'ওপরের “শেষ পুশ পাওয়ার সময়” দেখুন।';
 }

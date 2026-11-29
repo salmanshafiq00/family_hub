@@ -11150,6 +11150,456 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'ম্যানেজার কাজটি কাভার দরকারে সরিয়েছেন'**
   String get needsCoverMoveDefaultReason;
+
+  /// No description provided for @choresSettingsTabPlanning.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিকল্পনা'**
+  String get choresSettingsTabPlanning;
+
+  /// No description provided for @choresSettingsTabRules.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিয়ম'**
+  String get choresSettingsTabRules;
+
+  /// No description provided for @choresSettingsTabLists.
+  ///
+  /// In bn, this message translates to:
+  /// **'তালিকা'**
+  String get choresSettingsTabLists;
+
+  /// No description provided for @choresSettingsNotificationsRowTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'কাজের নোটিফিকেশন'**
+  String get choresSettingsNotificationsRowTitle;
+
+  /// No description provided for @choresSettingsNotificationsRowSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'রিমাইন্ডারের সময় ও ডেলিভারি পরিবারের নোটিফিকেশন নিয়মে ঠিক করুন'**
+  String get choresSettingsNotificationsRowSubtitle;
+
+  /// No description provided for @notificationFamilyRulesTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিবারের নোটিফিকেশন নিয়ম'**
+  String get notificationFamilyRulesTitle;
+
+  /// No description provided for @notificationFamilyRulesIntro.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই নিয়মগুলো পরিবারের সবার শুরুর সেটিং। প্রত্যেক সদস্য নিজের রিমাইন্ডার আলাদাভাবে বদলাতে পারেন।'**
+  String get notificationFamilyRulesIntro;
+
+  /// No description provided for @notificationFamilyRulesLinkSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিবারের রিমাইন্ডারের সময়, নীরব সময় এবং পুশ বা সাধারণ ডেলিভারি'**
+  String get notificationFamilyRulesLinkSubtitle;
+
+  /// No description provided for @notificationRulesNotAllowed.
+  ///
+  /// In bn, this message translates to:
+  /// **'শুধু অ্যাডমিন ও ম্যানেজার এই পাতা খুলতে পারবেন।'**
+  String get notificationRulesNotAllowed;
+
+  /// No description provided for @notificationRulesCategorySwitch.
+  ///
+  /// In bn, this message translates to:
+  /// **'{category} নোটিফিকেশন ডিফল্টভাবে চালু'**
+  String notificationRulesCategorySwitch(String category);
+
+  /// No description provided for @notificationRulesQuietTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সবার জন্য নীরব সময় (ডিফল্ট)'**
+  String get notificationRulesQuietTitle;
+
+  /// No description provided for @notificationRulesSaved.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিবারের নোটিফিকেশন নিয়ম সংরক্ষিত হয়েছে'**
+  String get notificationRulesSaved;
+
+  /// No description provided for @notificationHealthAllGood.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব ঠিক আছে — রিমাইন্ডার আপনার কাছে পৌঁছাবে'**
+  String get notificationHealthAllGood;
+
+  /// No description provided for @notificationHealthNeedsAttention.
+  ///
+  /// In bn, this message translates to:
+  /// **'দেখা দরকার: {count}'**
+  String notificationHealthNeedsAttention(String count);
+
+  /// No description provided for @notificationHealthSyncFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ফোনে রিমাইন্ডার সেট করা যায়নি'**
+  String get notificationHealthSyncFailed;
+
+  /// No description provided for @notificationHealthDetails.
+  ///
+  /// In bn, this message translates to:
+  /// **'আরও তথ্য'**
+  String get notificationHealthDetails;
+
+  /// No description provided for @notificationHealthBatteryTip.
+  ///
+  /// In bn, this message translates to:
+  /// **'কিছু ফোনে ব্যাটারি সেভার রিমাইন্ডার দেরি করাতে পারে'**
+  String get notificationHealthBatteryTip;
+
+  /// No description provided for @reminderPresetLight.
+  ///
+  /// In bn, this message translates to:
+  /// **'হালকা'**
+  String get reminderPresetLight;
+
+  /// No description provided for @reminderPresetStandard.
+  ///
+  /// In bn, this message translates to:
+  /// **'সাধারণ'**
+  String get reminderPresetStandard;
+
+  /// No description provided for @reminderPresetStrong.
+  ///
+  /// In bn, this message translates to:
+  /// **'জোরালো'**
+  String get reminderPresetStrong;
+
+  /// No description provided for @reminderPresetCustom.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিজের মতো'**
+  String get reminderPresetCustom;
+
+  /// No description provided for @reminderPresetSummary.
+  ///
+  /// In bn, this message translates to:
+  /// **'কাজের সময়ের {minutes} মিনিট আগে মনে করানো হবে'**
+  String reminderPresetSummary(String minutes);
+
+  /// No description provided for @reminderPresetAtDueOnly.
+  ///
+  /// In bn, this message translates to:
+  /// **'শুধু কাজের সময়ে মনে করানো হবে'**
+  String get reminderPresetAtDueOnly;
+
+  /// No description provided for @upcomingRemindersTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'আসন্ন রিমাইন্ডার'**
+  String get upcomingRemindersTitle;
+
+  /// No description provided for @upcomingRemindersEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'আগামী ৭ দিনে কোনো রিমাইন্ডার নির্ধারিত নেই।'**
+  String get upcomingRemindersEmpty;
+
+  /// No description provided for @upcomingRemindersError.
+  ///
+  /// In bn, this message translates to:
+  /// **'আসন্ন রিমাইন্ডার দেখানো যায়নি।'**
+  String get upcomingRemindersError;
+
+  /// No description provided for @upcomingWhyDue.
+  ///
+  /// In bn, this message translates to:
+  /// **'কারণ: কাজের সময় হলে মনে করানো'**
+  String get upcomingWhyDue;
+
+  /// No description provided for @upcomingWhyBefore.
+  ///
+  /// In bn, this message translates to:
+  /// **'কারণ: আপনার বেছে নেওয়া আগাম সময়'**
+  String get upcomingWhyBefore;
+
+  /// No description provided for @upcomingWhyOverdue.
+  ///
+  /// In bn, this message translates to:
+  /// **'কারণ: কাজ বাকি থাকলে আবার মনে করানো'**
+  String get upcomingWhyOverdue;
+
+  /// No description provided for @upcomingWhyNudge.
+  ///
+  /// In bn, this message translates to:
+  /// **'কারণ: নির্দিষ্ট সময় ছাড়া কাজের সন্ধ্যার মনে করানো'**
+  String get upcomingWhyNudge;
+
+  /// No description provided for @upcomingWhySummary.
+  ///
+  /// In bn, this message translates to:
+  /// **'কারণ: আপনার সকালের সারাংশ'**
+  String get upcomingWhySummary;
+
+  /// No description provided for @upcomingWhyContribution.
+  ///
+  /// In bn, this message translates to:
+  /// **'কারণ: চাঁদা দেওয়ার দিন'**
+  String get upcomingWhyContribution;
+
+  /// No description provided for @upcomingWhyMonthEnd.
+  ///
+  /// In bn, this message translates to:
+  /// **'কারণ: মাস শেষের মনে করানো'**
+  String get upcomingWhyMonthEnd;
+
+  /// No description provided for @notificationTroubleshootOpen.
+  ///
+  /// In bn, this message translates to:
+  /// **'সমস্যা খুঁজুন ও পরীক্ষা করুন'**
+  String get notificationTroubleshootOpen;
+
+  /// No description provided for @troubleshootIntro.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই পরীক্ষাগুলো এই ফোনেই চলে এবং বিনামূল্যের প্ল্যানে কাজ করে।'**
+  String get troubleshootIntro;
+
+  /// No description provided for @troubleshootDeliveryHeading.
+  ///
+  /// In bn, this message translates to:
+  /// **'পৌঁছানো'**
+  String get troubleshootDeliveryHeading;
+
+  /// No description provided for @troubleshootAppearanceHeading.
+  ///
+  /// In bn, this message translates to:
+  /// **'চেহারা ও ট্যাপ'**
+  String get troubleshootAppearanceHeading;
+
+  /// No description provided for @troubleshootSupportHeading.
+  ///
+  /// In bn, this message translates to:
+  /// **'সহায়তা'**
+  String get troubleshootSupportHeading;
+
+  /// No description provided for @troubleshootShowNow.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনই দেখান'**
+  String get troubleshootShowNow;
+
+  /// No description provided for @troubleshootShowNowHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনুমতি ও চ্যানেল ঠিক আছে কি না দেখায়'**
+  String get troubleshootShowNowHint;
+
+  /// No description provided for @troubleshootInOneMinute.
+  ///
+  /// In bn, this message translates to:
+  /// **'১ মিনিট পরে — অ্যাপ বন্ধ করুন'**
+  String get troubleshootInOneMinute;
+
+  /// No description provided for @troubleshootInOneMinuteHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাপ বন্ধ থাকলেও রিমাইন্ডার আসে কি না দেখায়'**
+  String get troubleshootInOneMinuteHint;
+
+  /// No description provided for @troubleshootInOneMinuteScheduled.
+  ///
+  /// In bn, this message translates to:
+  /// **'ঠিক করা হয়েছে। এখন অ্যাপ বন্ধ করুন; প্রায় এক মিনিটে আসবে।'**
+  String get troubleshootInOneMinuteScheduled;
+
+  /// No description provided for @troubleshootExactAlarm.
+  ///
+  /// In bn, this message translates to:
+  /// **'সঠিক সময়ের অ্যালার্ম পরীক্ষা'**
+  String get troubleshootExactAlarm;
+
+  /// No description provided for @troubleshootExactAlarmHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ফোন ঠিক মিনিটে রিমাইন্ডার দিতে দেয় কি না জানায়'**
+  String get troubleshootExactAlarmHint;
+
+  /// No description provided for @troubleshootExactResultExact.
+  ///
+  /// In bn, this message translates to:
+  /// **'সঠিক: রিমাইন্ডার ঠিক মিনিটে আসবে।'**
+  String get troubleshootExactResultExact;
+
+  /// No description provided for @troubleshootExactResultInexact.
+  ///
+  /// In bn, this message translates to:
+  /// **'অসঠিক: রিমাইন্ডার কয়েক মিনিট দেরিতে আসতে পারে।'**
+  String get troubleshootExactResultInexact;
+
+  /// No description provided for @troubleshootQuiet.
+  ///
+  /// In bn, this message translates to:
+  /// **'নীরব সময়ের পরীক্ষা'**
+  String get troubleshootQuiet;
+
+  /// No description provided for @troubleshootQuietHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখন রিমাইন্ডার এলে কি পৌঁছাবে?'**
+  String get troubleshootQuietHint;
+
+  /// No description provided for @troubleshootQuietSilenced.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখন রিমাইন্ডার এলে নীরব সময় শেষ না হওয়া পর্যন্ত থামানো থাকবে।'**
+  String get troubleshootQuietSilenced;
+
+  /// No description provided for @troubleshootQuietDelivered.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখন রিমাইন্ডার এলে পৌঁছাবে।'**
+  String get troubleshootQuietDelivered;
+
+  /// No description provided for @troubleshootSamples.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রতিটি চ্যানেলের একটি নমুনা'**
+  String get troubleshootSamples;
+
+  /// No description provided for @troubleshootSamplesHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রতিটি চ্যানেলের শব্দ, আইকন ও গুরুত্ব দেখুন'**
+  String get troubleshootSamplesHint;
+
+  /// No description provided for @troubleshootSamplesSent.
+  ///
+  /// In bn, this message translates to:
+  /// **'পাঁচটি নমুনা পাঠানো হয়েছে।'**
+  String get troubleshootSamplesSent;
+
+  /// No description provided for @troubleshootSampleTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরীক্ষা: {name}'**
+  String troubleshootSampleTitle(String name);
+
+  /// No description provided for @troubleshootTapRouting.
+  ///
+  /// In bn, this message translates to:
+  /// **'ট্যাপ করলে কোথায় যায় তার পরীক্ষা'**
+  String get troubleshootTapRouting;
+
+  /// No description provided for @troubleshootTapRoutingHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'নোটিফিকেশন যে পাতাগুলো খুলতে পারে প্রতিটির নমুনা পাঠায়; প্রতিটিতে ট্যাপ করুন'**
+  String get troubleshootTapRoutingHint;
+
+  /// No description provided for @troubleshootTapRoutingSent.
+  ///
+  /// In bn, this message translates to:
+  /// **'নমুনা পাঠানো হয়েছে। প্রতিটিতে ট্যাপ করে কোন পাতা খুলল দেখুন।'**
+  String get troubleshootTapRoutingSent;
+
+  /// No description provided for @troubleshootDisabledModule.
+  ///
+  /// In bn, this message translates to:
+  /// **'বন্ধ মডিউলের পরীক্ষা'**
+  String get troubleshootDisabledModule;
+
+  /// No description provided for @troubleshootDisabledModuleHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'বন্ধ মডিউলের লিংক হোমে খুলতে হবে'**
+  String get troubleshootDisabledModuleHint;
+
+  /// No description provided for @troubleshootDisabledModuleOk.
+  ///
+  /// In bn, this message translates to:
+  /// **'ঠিক আছে: বন্ধ মডিউলের লিংক হোমে খোলে।'**
+  String get troubleshootDisabledModuleOk;
+
+  /// No description provided for @troubleshootDisabledModuleBad.
+  ///
+  /// In bn, this message translates to:
+  /// **'সমস্যা: বন্ধ মডিউলের লিংক হোমে খোলেনি।'**
+  String get troubleshootDisabledModuleBad;
+
+  /// No description provided for @troubleshootCopyReport.
+  ///
+  /// In bn, this message translates to:
+  /// **'রিপোর্ট কপি করুন'**
+  String get troubleshootCopyReport;
+
+  /// No description provided for @troubleshootCopyReportHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'সহায়তার জন্য ফোনের তথ্য কপি করে। পুশ টোকেন কখনও থাকে না।'**
+  String get troubleshootCopyReportHint;
+
+  /// No description provided for @troubleshootReportCopied.
+  ///
+  /// In bn, this message translates to:
+  /// **'রিপোর্ট কপি হয়েছে।'**
+  String get troubleshootReportCopied;
+
+  /// No description provided for @troubleshootPushTools.
+  ///
+  /// In bn, this message translates to:
+  /// **'পুশ টুল (ডেভেলপার)'**
+  String get troubleshootPushTools;
+
+  /// No description provided for @troubleshootCopyToken.
+  ///
+  /// In bn, this message translates to:
+  /// **'পুশ টোকেন কপি করুন'**
+  String get troubleshootCopyToken;
+
+  /// No description provided for @troubleshootCopyTokenHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফায়ারবেস কনসোলে বসানোর জন্য; স্ক্রিনে দেখানো হয় না'**
+  String get troubleshootCopyTokenHint;
+
+  /// No description provided for @troubleshootTokenCopied.
+  ///
+  /// In bn, this message translates to:
+  /// **'টোকেন কপি হয়েছে।'**
+  String get troubleshootTokenCopied;
+
+  /// No description provided for @troubleshootTokenMissing.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ফোনে এখনও টোকেন নেই।'**
+  String get troubleshootTokenMissing;
+
+  /// No description provided for @troubleshootConsoleTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফায়ারবেস কনসোল থেকে পুশ পরীক্ষা'**
+  String get troubleshootConsoleTitle;
+
+  /// No description provided for @troubleshootConsoleStep1.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফায়ারবেস কনসোল খুলে Messaging বেছে নিন।'**
+  String get troubleshootConsoleStep1;
+
+  /// No description provided for @troubleshootConsoleStep2.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন ক্যাম্পেইন বানিয়ে নোটিফিকেশন মেসেজ বেছে নিন।'**
+  String get troubleshootConsoleStep2;
+
+  /// No description provided for @troubleshootConsoleStep3.
+  ///
+  /// In bn, this message translates to:
+  /// **'টেস্ট মেসেজ পাঠান এবং কপি করা টোকেন বসান।'**
+  String get troubleshootConsoleStep3;
+
+  /// No description provided for @troubleshootConsoleStep4.
+  ///
+  /// In bn, this message translates to:
+  /// **'ওপরের “শেষ পুশ পাওয়ার সময়” দেখুন।'**
+  String get troubleshootConsoleStep4;
 }
 
 class _AppLocalizationsDelegate
