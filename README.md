@@ -2,7 +2,7 @@
 
 Bangla-first household app: bazar / family finance + family chores.
 Flutter, Riverpod, Firebase (Spark plan). Architecture rules: `CLAUDE.md`.
-Docs: `docs/` for the Bazar and Chores contracts, runbooks and ADRs (`docs/decisions/`).
+Docs: `docs/` for runbooks, data contracts and ADRs (`docs/decisions/`).
 
 ## Prerequisites
 | Tool | Version |
